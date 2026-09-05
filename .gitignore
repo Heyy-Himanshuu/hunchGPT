@@ -1,0 +1,26 @@
+# Python environment — hundreds of MB, machine-specific, rebuildable from pyproject.toml
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Training data — gigabytes; downloaded and regenerated, never authored
+/data/
+*.bin
+*.npy
+
+# Checkpoints — hundreds of MB each; GitHub hard-rejects files over 100 MB
+/checkpoints/
+*.pt
+*.safetensors
+
+# Training logs and metrics
+/runs/
+/logs/
+
+# macOS Finder metadata
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
