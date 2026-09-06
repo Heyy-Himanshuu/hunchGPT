@@ -1,0 +1,710 @@
+<title>hunchGPT Glossary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#f4f6f9; --surface:#ffffff; --surface-2:#eaeef4;
+  --ink:#151821; --ink-mid:#454f61; --ink-soft:#6b7688;
+  --rule:#dde2ea; --rule-strong:#c3cbd8;
+  --line:#1c5aa8; --warn:#a3372c;
+  --display:"Familjen Grotesk",system-ui,sans-serif;
+  --body:"Newsreader",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#101319; --surface:#171b23; --surface-2:#1f242e;
+    --ink:#e9ecf3; --ink-mid:#b0b9c8; --ink-soft:#8b95a6;
+    --rule:#282f3b; --rule-strong:#3a4351;
+    --line:#4a90d8; --warn:#d97060;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#101319; --surface:#171b23; --surface-2:#1f242e;
+  --ink:#e9ecf3; --ink-mid:#b0b9c8; --ink-soft:#8b95a6;
+  --rule:#282f3b; --rule-strong:#3a4351;
+  --line:#4a90d8; --warn:#d97060;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);
+  font-size:17px;line-height:1.58;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:0 26px 90px}
+h1,h2,.eyebrow,dt,.chip,button,input{font-family:var(--display)}
+h1{font-size:clamp(1.9rem,4.4vw,2.8rem);line-height:1.05;font-weight:700;
+  letter-spacing:-.024em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:1.12rem;font-weight:600;letter-spacing:-.008em;margin:0;
+  padding:0 0 10px;color:var(--line)}
+p{margin:0 0 13px;max-width:64ch}
+code{font-family:var(--mono);font-size:.85em;background:var(--surface-2);
+  padding:1px 5px;border-radius:3px}
+.eyebrow{font-family:var(--mono);font-size:.7rem;font-weight:500;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft)}
+header{padding:54px 0 22px}
+.lede{font-size:1.1rem;color:var(--ink-mid);max-width:62ch}
+
+/* controls */
+.bar{position:sticky;top:0;z-index:10;background:var(--ground);
+  padding:14px 0 12px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=search]{flex:1 1 240px;min-width:0;font-size:.94rem;padding:9px 13px;
+  border:1px solid var(--rule-strong);border-radius:4px;background:var(--surface);
+  color:var(--ink);font-family:var(--body)}
+input[type=search]::placeholder{color:var(--ink-soft)}
+input[type=search]:focus-visible{outline:2px solid var(--line);outline-offset:1px}
+button{font-size:.76rem;font-weight:500;letter-spacing:.04em;padding:9px 13px;
+  border:1px solid var(--rule-strong);border-radius:4px;background:var(--surface);
+  color:var(--ink-mid);cursor:pointer}
+button:hover{border-color:var(--line);color:var(--line)}
+button[aria-pressed="true"]{background:var(--line);border-color:var(--line);color:#fff}
+button:focus-visible{outline:2px solid var(--line);outline-offset:2px}
+.count{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);
+  margin-left:auto;white-space:nowrap}
+
+/* nav */
+.nav{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0}
+.nav a{font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;
+  text-decoration:none;color:var(--ink-soft);border:1px solid var(--rule);
+  padding:4px 9px;border-radius:3px}
+.nav a:hover{border-color:var(--line);color:var(--line)}
+.nav a:focus-visible{outline:2px solid var(--line);outline-offset:2px}
+
+/* groups + entries */
+section{padding:30px 0 4px;border-top:1px solid var(--rule);scroll-margin-top:78px}
+section:first-of-type{border-top:0}
+.gh{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.gh .eyebrow{white-space:nowrap}
+dl{margin:0}
+dl>div{display:grid;grid-template-columns:210px 1fr;gap:4px 26px;
+  padding:14px 0;border-bottom:1px solid var(--rule);align-items:start}
+dl>div:last-child{border-bottom:0}
+dt{font-size:.98rem;font-weight:600;color:var(--ink);letter-spacing:-.004em}
+dt .alt{display:block;font-family:var(--mono);font-size:.68rem;font-weight:400;
+  color:var(--ink-soft);letter-spacing:.03em;margin-top:3px;text-transform:none}
+dt .star{display:inline-block;width:6px;height:6px;background:var(--line);
+  margin-right:7px;vertical-align:.14em}
+dd{margin:0;font-size:.95rem;color:var(--ink-mid)}
+dd b{display:block;font-family:var(--mono);font-size:.75rem;font-weight:400;
+  color:var(--ink);margin-top:7px;line-height:1.55}
+dd b::before{content:"in hunchGPT · ";color:var(--ink-soft)}
+dd em{color:var(--ink);font-style:italic}
+.hide{display:none!important}
+.empty{padding:30px 0;font-family:var(--mono);font-size:.8rem;color:var(--ink-soft)}
+footer{padding:30px 0 0;border-top:1px solid var(--rule);font-family:var(--mono);
+  font-size:.74rem;color:var(--ink-soft);line-height:1.7;margin-top:26px}
+@media (max-width:660px){
+  dl>div{grid-template-columns:1fr;gap:5px}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">hunchGPT &middot; reference</p>
+  <h1>hunchGPT Glossary</h1>
+  <p class="lede">Every term this project uses, explained assuming nothing. Each entry
+  carries the concrete number from our own build, so none of it stays abstract. The
+  marked terms are the ones worth learning first &mdash; there are twenty-two.</p>
+</header>
+
+<div class="bar">
+  <div class="row">
+    <input type="search" id="q" placeholder="Filter — try &ldquo;memory&rdquo;, &ldquo;loss&rdquo;, or &ldquo;bf16&rdquo;" aria-label="Filter glossary terms">
+    <button id="coreBtn" aria-pressed="false">Start-here only</button>
+    <span class="count" id="count"></span>
+  </div>
+  <nav class="nav">
+    <a href="#idea">The core idea</a>
+    <a href="#text">Text &amp; tokens</a>
+    <a href="#inside">Inside the model</a>
+    <a href="#training">Training</a>
+    <a href="#hardware">Numbers &amp; hardware</a>
+    <a href="#data">Data &amp; scaling</a>
+    <a href="#after">After pretraining</a>
+    <a href="#ship">Shipping</a>
+    <a href="#tools">Tools</a>
+  </nav>
+</div>
+
+<section id="idea">
+  <div class="gh"><span class="eyebrow">01</span><h2>The core idea</h2></div>
+  <dl>
+    <div data-core><dt><span class="star"></span>Language model</dt>
+      <dd>A program that reads text and produces a score for every possible next
+      piece of text. Nothing more. Writing long passages is just doing that
+      repeatedly, feeding each result back in.
+      <b>ours will do this 97.5 million dials' worth</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Next-token prediction</dt>
+      <dd>The only task the model is ever trained on. Hide the next piece of a real
+      sentence, make the model guess, correct it. Every ability an LLM appears to have
+      is a side effect of getting very good at this one job.</dd></div>
+
+    <div data-core><dt><span class="star"></span>Parameter<span class="alt">also: weight</span></dt>
+      <dd>One adjustable number inside the model &mdash; think of a dial. Training
+      turns the dials. Nobody sets them by hand, and no single dial means anything on
+      its own.
+      <b>97,500,000 of them &middot; 195 MB on disk</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Inference</dt>
+      <dd>Using a finished model to generate text, as opposed to training it. Cheap
+      compared to training, and what happens every time you send a message to
+      ChatGPT.</dd></div>
+
+    <div><dt>Base model</dt>
+      <dd>What exists after pretraining but before any conversation training. It
+      continues text rather than answering questions &mdash; ask it something and it
+      may well invent five more questions, because that is what a web page looks
+      like.
+      <b>the output of Stage 03</b></dd></div>
+
+    <div><dt>Sampling<span class="alt">temperature, top-p</span></dt>
+      <dd>How you pick one token from the model's scores. Always taking the highest
+      score makes text repetitive, so you draw randomly, weighted by score.
+      Temperature controls how adventurous that draw is; top-p limits it to the most
+      likely candidates.</dd></div>
+  </dl>
+</section>
+
+<section id="text">
+  <div class="gh"><span class="eyebrow">02</span><h2>Text and tokens</h2></div>
+  <dl>
+    <div data-core><dt><span class="star"></span>Token</dt>
+      <dd>A chunk of text from a fixed list &mdash; roughly three quarters of a word.
+      <code>unbelievable</code> might split into <code>un</code> + <code>believ</code>
+      + <code>able</code>. The model never sees letters, only token numbers, which is
+      exactly <em>why LLMs cannot spell or count characters.</em>
+      <b>16,384 possible tokens</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Vocabulary</dt>
+      <dd>The complete list of tokens a model knows. Bigger vocabulary means shorter
+      sequences but a larger lookup table to store, and that table is pure cost.
+      <b>16,384 &mdash; chosen because a 50,304 vocabulary ate 19.3M of 30.1M
+      parameters in our benchmark</b></dd></div>
+
+    <div><dt>Tokenizer</dt>
+      <dd>The program that converts text into tokens and back. Trained separately
+      from the model, before training starts, and effectively frozen afterwards
+      &mdash; change it and every saved token file becomes meaningless.
+      <b>we write ours from scratch in Stage 00</b></dd></div>
+
+    <div><dt>BPE<span class="alt">byte-pair encoding</span></dt>
+      <dd>How the token list gets built. Start with individual characters, then
+      repeatedly merge whichever adjacent pair appears most often, until you have as
+      many tokens as you wanted. Common words end up as single tokens; rare ones stay
+      split.</dd></div>
+
+    <div><dt>Embedding</dt>
+      <dd>A lookup table turning each token number into a list of numbers the model
+      can actually compute with. Token 4,182 becomes 768 numbers. This table is often
+      the single largest chunk of a small model.
+      <b>16,384 &times; 768 = 12.6M parameters</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Context window</dt>
+      <dd>How many tokens the model can look at in one go. Everything outside it is
+      invisible &mdash; there is no memory beyond it. This is the model's working
+      memory, and it is the reason pasting text into a prompt beats hoping the model
+      remembers.
+      <b>1,024 tokens (~750 words)</b></dd></div>
+
+    <div><dt>Logits</dt>
+      <dd>The raw, unnormalised scores the model outputs &mdash; one per vocabulary
+      entry. Meaningless in absolute terms; only their relative sizes matter. Also a
+      surprisingly large memory cost, since there is one per token per vocabulary
+      entry.</dd></div>
+
+    <div><dt>Softmax</dt>
+      <dd>The step that turns logits into probabilities that sum to 1, so they can be
+      sampled from. Exaggerates differences: a slightly higher logit becomes a
+      considerably higher probability.</dd></div>
+  </dl>
+</section>
+
+<section id="inside">
+  <div class="gh"><span class="eyebrow">03</span><h2>Inside the model</h2></div>
+  <dl>
+    <div data-core><dt><span class="star"></span>Transformer</dt>
+      <dd>The architecture every modern LLM uses, from 2017. A stack of identical
+      blocks, each of which lets tokens exchange information and then does some
+      per-token computation. Depth and width are the two dials you scale.
+      <b>12 blocks, 768 wide</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Attention</dt>
+      <dd>The mechanism that lets each token look back at earlier tokens and pull in
+      what it needs. In <em>the cat sat on the mat because it was tired</em>, attention
+      is what connects <em>it</em> back to <em>the cat</em>. This is the idea that made
+      LLMs work.</dd></div>
+
+    <div><dt>Head<span class="alt">multi-head attention</span></dt>
+      <dd>Attention is run several times in parallel with different learned
+      behaviours, each called a head. One may track grammatical subjects, another
+      nearby repetition. Their outputs get combined.
+      <b>12 heads per block</b></dd></div>
+
+    <div><dt>GQA<span class="alt">grouped-query attention</span></dt>
+      <dd>Several query heads share one set of keys and values instead of each having
+      their own. Barely changes quality and noticeably shrinks the KV cache, which
+      matters because that cache is memory we do not have.</dd></div>
+
+    <div><dt>KV cache</dt>
+      <dd>While generating, the model would otherwise recompute the same values for
+      all previous tokens at every single step. Caching them makes generation roughly
+      linear instead of quadratic. Pure speed optimisation, no effect on output.</dd></div>
+
+    <div><dt>MLP<span class="alt">feed-forward network</span></dt>
+      <dd>The other half of each block. After attention gathers information across
+      tokens, the MLP does per-token processing on it. Usually holds about two thirds
+      of a model's parameters.</dd></div>
+
+    <div><dt>Activation function<span class="alt">ReLU&sup2;, GELU, SwiGLU</span></dt>
+      <dd>A small non-linear operation inside the MLP. Without one, stacking layers
+      would collapse into a single layer and the whole model would be pointless. Which
+      one you pick is a minor, empirical choice.
+      <b>ReLU&sup2; vs SwiGLU is a Stage 02 ablation</b></dd></div>
+
+    <div><dt>Normalisation<span class="alt">LayerNorm, RMSNorm</span></dt>
+      <dd>Rescales numbers back to a sane range between operations. Without it,
+      values compound through the layers and training blows up. RMSNorm is a cheaper
+      variant that skips a step LayerNorm does and works just as well.</dd></div>
+
+    <div><dt>Residual connection</dt>
+      <dd>Each block adds its output to its input rather than replacing it. This gives
+      corrections a short path back through the network during training, and it is why
+      deep networks are trainable at all.</dd></div>
+
+    <div><dt>RoPE<span class="alt">rotary position embedding</span></dt>
+      <dd>How the model knows word order. Attention alone is order-blind, so position
+      information gets injected by rotating each token's vectors by an angle based on
+      its position. Relative distance then falls out of the maths for free.</dd></div>
+
+    <div><dt>QK-norm</dt>
+      <dd>Normalises the query and key vectors before attention compares them. Stops
+      attention scores growing extreme, which is what allows a higher learning rate
+      without the run exploding.</dd></div>
+
+    <div><dt>Weight tying</dt>
+      <dd>Reusing the input embedding table as the output layer, since both map
+      between tokens and vectors. Saves a large chunk of parameters at a possible
+      small quality cost.
+      <b>tied vs untied is a Stage 02 ablation &mdash; worth 12.6M parameters</b></dd></div>
+
+    <div><dt>Logit soft-capping</dt>
+      <dd>Squashing the output scores into a fixed range so no single one can run
+      away. A stability measure, cheap to apply.
+      <b>capped to &plusmn;15</b></dd></div>
+  </dl>
+</section>
+
+<section id="training">
+  <div class="gh"><span class="eyebrow">04</span><h2>Training</h2></div>
+  <dl>
+    <div data-core><dt><span class="star"></span>Loss<span class="alt">cross-entropy</span></dt>
+      <dd>A single number measuring how wrong the model was &mdash; specifically, how
+      surprised it was by the token that actually came next. Lower is better. This is
+      the number you watch for days.</dd></div>
+
+    <div data-core><dt><span class="star"></span>Gradient</dt>
+      <dd>For every one of the 97.5 million dials, which way to turn it and how far in
+      order to reduce the loss slightly. Computing all of them at once is the
+      expensive part of training.</dd></div>
+
+    <div><dt>Backpropagation</dt>
+      <dd>The algorithm that computes every gradient efficiently by working backwards
+      from the loss through the network. Roughly twice the cost of a forward pass,
+      which is why training costs about 3&times; inference per token.</dd></div>
+
+    <div data-core><dt><span class="star"></span>Optimizer<span class="alt">AdamW, Muon</span></dt>
+      <dd>The component that actually applies gradients to weights. Naive versions
+      just subtract; real ones track history so that consistently-pushed dials move
+      faster and erratic ones move cautiously. AdamW is the standard; Muon is a newer
+      one reported at roughly twice the efficiency.
+      <b>Muon on 2D matrices, AdamW on embeddings &mdash; mixing them up
+      diverges</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Learning rate</dt>
+      <dd>How big a step to take when applying gradients. The most important single
+      setting in training: too high and the run explodes, too low and it crawls or
+      settles somewhere mediocre.
+      <b>peak 6e-4</b></dd></div>
+
+    <div><dt>Warmup</dt>
+      <dd>Starting the learning rate near zero and ramping it up over the first few
+      hundred steps. A randomly-initialised model is fragile, and full-size steps at
+      the start reliably wreck it.
+      <b>150 steps</b></dd></div>
+
+    <div><dt>LR schedule<span class="alt">cosine, WSD/trapezoidal</span></dt>
+      <dd>How the learning rate changes over the run &mdash; large early to explore,
+      small late to settle. WSD holds it steady then decays linearly at the end, which
+      has the useful property that a run can be extended without starting over.
+      <b>WSD, because Kaggle sessions die at 12 hours</b></dd></div>
+
+    <div><dt>Weight decay</dt>
+      <dd>A gentle continuous pull of all weights toward zero. Discourages the model
+      from leaning too hard on any one dial, which helps it generalise.
+      <b>0.1</b></dd></div>
+
+    <div><dt>Gradient clipping</dt>
+      <dd>Capping the overall size of an update. One freak batch can otherwise produce
+      an enormous gradient that destroys hours of progress in a single step. Cheap
+      insurance, universally used.
+      <b>clip at 1.0</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Batch<span class="alt">micro-batch, effective batch</span></dt>
+      <dd>How many chunks of text the model looks at before updating its weights.
+      Bigger batches give a less noisy signal about which way to turn the dials. The
+      micro-batch is what physically fits in memory; the effective batch is what the
+      optimizer actually sees.
+      <b>micro-batch 8, effective 262,144 tokens</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Gradient accumulation</dt>
+      <dd>The trick that separates those two numbers. Run several micro-batches,
+      adding up their gradients, and only then update. You get the stability of a
+      large batch on hardware that cannot hold one.
+      <b>32 micro-batches per update</b></dd></div>
+
+    <div><dt>Step<span class="alt">iteration</span></dt>
+      <dd>One weight update. Not one batch and not one document &mdash; with
+      accumulation, one step consumes 32 micro-batches.
+      <b>7,439 steps for the whole run</b></dd></div>
+
+    <div><dt>Epoch</dt>
+      <dd>One complete pass through the dataset. Mostly irrelevant to modern
+      pretraining, which sees far more text than it can finish, so runs are counted in
+      tokens instead.
+      <b>we see roughly 20% of our dataset, once</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Validation loss</dt>
+      <dd>Loss measured on text held back from training. This is the honest number.
+      Training loss always improves; validation loss tells you whether the model
+      learned anything general or merely memorised.</dd></div>
+
+    <div><dt>Overfitting</dt>
+      <dd>When the model memorises training text instead of learning patterns. The
+      signature is unmistakable: training loss still falling while validation loss
+      flattens or rises. That means stop, not push harder.</dd></div>
+
+    <div><dt>Perplexity</dt>
+      <dd>Loss expressed more intuitively &mdash; roughly, how many options the model
+      feels it is choosing between at each token. Perplexity 20 means it is about as
+      uncertain as picking from 20 equally likely words. Lower is better.</dd></div>
+
+    <div><dt>Loss spike</dt>
+      <dd>A sudden jump in loss mid-run. <em>Benign</em> ones recover by themselves;
+      <em>malignant</em> ones never do. Do not panic-restart on the first bump, but do
+      restart from the last checkpoint if it has not recovered within a few hundred
+      steps.</dd></div>
+
+    <div><dt>Seed</dt>
+      <dd>The number fixing all the random choices &mdash; initial weights, data
+      order. Same seed, same run. It matters more than it sounds: two runs differing
+      only in seed can end up as far apart as two genuinely different designs, which is
+      why a single comparison run proves nothing.</dd></div>
+
+    <div data-core><dt><span class="star"></span>Checkpoint</dt>
+      <dd>A saved snapshot of the run. Must contain the weights <em>and</em> the
+      optimizer's history, the schedule position, and where you were in the data
+      &mdash; weights alone cannot resume cleanly.
+      <b>validate every one with <code>torch.load</code> right after writing it</b></dd></div>
+
+    <div><dt>Preemption</dt>
+      <dd>Your job being killed by something outside your control &mdash; a free-tier
+      time limit, a laptop overheating. On free compute this is the normal case, not
+      an exception, so resume has to work.
+      <b>Kaggle terminates at ~12 hours</b></dd></div>
+  </dl>
+</section>
+
+<section id="hardware">
+  <div class="gh"><span class="eyebrow">05</span><h2>Numbers and hardware</h2></div>
+  <dl>
+    <div><dt>FLOP / FLOPS</dt>
+      <dd>A FLOP is one arithmetic operation. FLOPS is operations <em>per second</em>
+      &mdash; a speed. Training cost is roughly <code>6 &times; parameters &times;
+      tokens</code> FLOPs, which is how every time estimate in the plan was
+      produced.</dd></div>
+
+    <div><dt>TFLOPS</dt>
+      <dd>A trillion FLOPS. The standard unit for talking about this hardware.
+      <b>your Mac: 25.3 peak in bf16, but only ~7 achieved in real training</b></dd></div>
+
+    <div><dt>MFU<span class="alt">model FLOPs utilisation</span></dt>
+      <dd>What fraction of the hardware's peak speed you actually reach. Never
+      anywhere near 100%, because real training does plenty besides multiplying big
+      matrices.
+      <b>~25% &mdash; 7 of a possible 25.3 TFLOPS</b></dd></div>
+
+    <div data-core><dt><span class="star"></span>Precision<span class="alt">fp32, fp16, bf16</span></dt>
+      <dd>How many bits each number uses. fp32 is 4 bytes and accurate; bf16 is 2
+      bytes, less precise, but keeps fp32's <em>range</em>, which is what training
+      stability actually depends on. Half the memory and dramatically faster.
+      <b>bf16 is mandatory: 25.3 TFLOPS against 6.0 for fp32 &mdash; a 4&times;
+      difference</b></dd></div>
+
+    <div><dt>Mixed precision<span class="alt">autocast</span></dt>
+      <dd>Doing the heavy matrix work in bf16 while keeping the delicate parts &mdash;
+      weight updates, loss accumulation &mdash; in fp32. Nearly all the speed, none of
+      the instability. PyTorch handles the switching for you.</dd></div>
+
+    <div><dt>GEMM<span class="alt">matrix multiply</span></dt>
+      <dd>The operation that dominates everything. A transformer is essentially a long
+      sequence of large matrix multiplications, so GEMM speed effectively <em>is</em>
+      training speed.</dd></div>
+
+    <div><dt>MPS<span class="alt">Metal Performance Shaders</span></dt>
+      <dd>Apple's GPU compute layer, and PyTorch's way of using the GPU on a Mac. The
+      equivalent of CUDA on NVIDIA hardware, and less mature &mdash; some operations
+      are missing or slower.
+      <b>Stages 00&ndash;02 run here, the main run runs on CUDA</b></dd></div>
+
+    <div><dt>CUDA</dt>
+      <dd>NVIDIA's equivalent, and what essentially all published training code
+      assumes. Reason enough to keep the device choice abstracted in our code from the
+      first commit.</dd></div>
+
+    <div data-core><dt><span class="star"></span>Unified memory</dt>
+      <dd>On Apple Silicon the CPU and GPU share one physical pool of memory instead
+      of the GPU having its own. Convenient &mdash; no copying &mdash; but it means
+      training competes with your entire operating system for the same 24 GB.</dd></div>
+
+    <div data-core><dt><span class="star"></span>Swap<span class="alt">paging</span></dt>
+      <dd>When memory runs out, the OS silently moves data to the SSD, which is
+      orders of magnitude slower. It does not crash, it just becomes glacial &mdash;
+      and it is the single biggest hazard in this project.
+      <b>crossing ~14 GB made a step 7.7&times; slower: 509 ms &rarr; 3,927 ms</b></dd></div>
+
+    <div><dt>Kernel cache<span class="alt">MPS-specific</span></dt>
+      <dd>MPS compiles a separate GPU program for every distinct tensor shape it sees,
+      and never evicts them. Variable-length inputs therefore leak memory indefinitely.
+      <b>fix every shape: constant sequence length, constant batch size, pad rather
+      than vary</b></dd></div>
+
+    <div><dt><code>uint16</code></dt>
+      <dd>A whole number stored in 2 bytes, holding 0 to 65,535. Since our vocabulary
+      is only 16,384, every token fits &mdash; a 50,000-token vocabulary would still
+      fit, but a larger one would force 4 bytes and double the dataset on disk.
+      <b>1.95B tokens &times; 2 bytes = 3.9 GB</b></dd></div>
+
+    <div><dt>Memory-mapped file</dt>
+      <dd>Treating a file on disk as though it were an array in memory, letting the OS
+      fetch pages on demand. How you train on a dataset far larger than RAM without
+      writing any loading logic yourself.</dd></div>
+
+    <div><dt>Quantization<span class="alt">int8, int4</span></dt>
+      <dd>Storing finished weights in fewer bits to shrink the model and speed up
+      inference, at some accuracy cost. Applied after training, never during.
+      <b>195 MB at bf16 becomes ~50 MB at int4</b></dd></div>
+  </dl>
+</section>
+
+<section id="data">
+  <div class="gh"><span class="eyebrow">06</span><h2>Data and scaling</h2></div>
+  <dl>
+    <div data-core><dt><span class="star"></span>Chinchilla<span class="alt">scaling laws</span></dt>
+      <dd>A 2022 result showing that for a fixed compute budget you should grow model
+      size and training data <em>together</em>, landing near 20 tokens per parameter.
+      It is why our token count is not a free choice &mdash; it is derived from the
+      parameter count.
+      <b>97.5M &times; 20 = 1.95B tokens</b></dd></div>
+
+    <div><dt>Tokens per parameter</dt>
+      <dd>The ratio that tells you whether a model is properly fed. Below about 20 it
+      is undertrained &mdash; capacity with nothing written into it. Recent models
+      deliberately go far above 20, because training is paid once and inference is
+      paid forever.</dd></div>
+
+    <div><dt>FineWeb-Edu</dt>
+      <dd>A public dataset of filtered, educational-quality web text. The filtering is
+      the point: quality matters <em>more</em> at small scale, since a small model has
+      less capacity to waste on noise.
+      <b>we use ~2B tokens of the 10B sample</b></dd></div>
+
+    <div><dt>TinyStories</dt>
+      <dd>Short, simple children's stories using a deliberately small vocabulary. Easy
+      enough that a very small model can learn to write coherently, which makes it
+      ideal for proving the machinery works.
+      <b>Stage 01's dataset</b></dd></div>
+
+    <div><dt>Packing</dt>
+      <dd>Concatenating documents end to end, separated by a marker token, so every
+      training sequence is full of real text. Without it, short documents leave most of
+      each sequence as padding &mdash; paying full compute for nothing.</dd></div>
+
+    <div><dt>Shard</dt>
+      <dd>One chunk of the dataset stored as its own file. Makes a huge corpus
+      manageable, lets you shuffle cheaply, and means a resumed run can record its
+      position as a file plus an offset.</dd></div>
+
+    <div><dt>Ablation</dt>
+      <dd>Changing exactly one thing and measuring the effect. The only honest way to
+      know whether a design choice helped &mdash; and it needs several seeds, or you
+      are just measuring randomness.
+      <b>Stage 02, three seeds per variant</b></dd></div>
+  </dl>
+</section>
+
+<section id="after">
+  <div class="gh"><span class="eyebrow">07</span><h2>After pretraining</h2></div>
+  <dl>
+    <div data-core><dt><span class="star"></span>SFT<span class="alt">supervised finetuning</span></dt>
+      <dd>Continuing to train the base model on example conversations so it starts
+      answering questions instead of continuing text. <em>Algorithmically identical to
+      pretraining</em> &mdash; only the dataset changes. That equivalence is the single
+      most surprising fact in the whole pipeline.
+      <b>Stage 04</b></dd></div>
+
+    <div><dt>Chat template</dt>
+      <dd>The agreed formatting that marks who is speaking, using special tokens the
+      model learns to respect. It is how a model knows where your message ends and its
+      reply should begin &mdash; there is no structural separation otherwise.</dd></div>
+
+    <div><dt>Loss masking</dt>
+      <dd>During SFT, only scoring the model on the assistant's tokens, not the user's.
+      You want it to learn to <em>reply</em>, not to imitate the person asking.</dd></div>
+
+    <div><dt>LoRA</dt>
+      <dd>Training a small set of additional weights while freezing the original
+      model. Produces a few megabytes instead of a full copy, so you can keep many
+      variants and swap between them cheaply.</dd></div>
+
+    <div><dt>RLHF<span class="alt">reinforcement learning from human feedback</span></dt>
+      <dd>For tasks with no checkable answer: collect human rankings of outputs, train
+      a reward model to imitate those rankings, then optimise against it. The catch is
+      that a reward model can be gamed &mdash; optimise hard enough and you find
+      nonsense that scores brilliantly, which is why these runs are stopped early.</dd></div>
+
+    <div><dt>Reward model</dt>
+      <dd>A model trained to predict what score a human would give a piece of text. A
+      stand-in for a person, and only as good as that stand-in holds up under
+      pressure.</dd></div>
+
+    <div><dt>HellaSwag</dt>
+      <dd>A multiple-choice benchmark testing whether a model can pick the plausible
+      continuation of a situation. Widely reported at small scale, so it lets us
+      compare against published models honestly.
+      <b>target: beat GPT-2 124M's ~31%, where random is 25%</b></dd></div>
+  </dl>
+</section>
+
+<section id="ship">
+  <div class="gh"><span class="eyebrow">08</span><h2>Shipping</h2></div>
+  <dl>
+    <div><dt>HuggingFace Hub</dt>
+      <dd>The place models and datasets are published, free for public repositories.
+      Effectively the standard distribution channel &mdash; a model not on it is
+      invisible.
+      <b>target: <code>hunch-98m</code></b></dd></div>
+
+    <div><dt><code>transformers</code></dt>
+      <dd>The library almost everyone uses to load and run models. If your weights
+      match an architecture it already knows, people can use your model with two lines
+      of code and no trust in you required.</dd></div>
+
+    <div><dt><code>safetensors</code></dt>
+      <dd>A weights file format that stores only numbers. The older format could
+      execute arbitrary code when opened, which made downloading a stranger's model a
+      genuine security risk. This is the reason it is the default now.</dd></div>
+
+    <div><dt>GGUF</dt>
+      <dd>The quantized model format used by llama.cpp, and hence by LM Studio and
+      Ollama. Publishing one means people can run your model with no Python
+      installed at all.</dd></div>
+
+    <div><dt>Model card</dt>
+      <dd>The README on a model repository: what it is, what it was trained on, how it
+      scores, and where it fails. Treat it as an engineering document &mdash; the
+      limitations section is the part that earns trust.</dd></div>
+
+    <div><dt>Space</dt>
+      <dd>A hosted demo app on HuggingFace. The free tier has no GPU, which is fine
+      for a model this small, and it sleeps when idle.</dd></div>
+  </dl>
+</section>
+
+<section id="tools">
+  <div class="gh"><span class="eyebrow">09</span><h2>Tools we use</h2></div>
+  <dl>
+    <div><dt>Virtual environment<span class="alt">venv</span></dt>
+      <dd>A private Python installation for one project, so its packages cannot
+      conflict with anything else on your machine. Non-negotiable, and the cause of a
+      large share of all Python misery when skipped.
+      <b>ours is <code>.venv/</code>, Python 3.13</b></dd></div>
+
+    <div><dt><code>uv</code></dt>
+      <dd>A very fast replacement for <code>pip</code> that also manages Python
+      versions and produces a lockfile pinning exact versions, so the environment can
+      be rebuilt identically later.
+      <b>installed torch in about 6 seconds</b></dd></div>
+
+    <div><dt>PyTorch</dt>
+      <dd>The framework doing the actual work: array maths on the GPU, automatic
+      gradient computation, and the building blocks of neural networks. It computes
+      backpropagation for you, which is the part you would least want to write by
+      hand.
+      <b>2.14 on Python 3.13</b></dd></div>
+
+    <div><dt>TensorBoard</dt>
+      <dd>A local viewer for training curves. Watching loss and gradient norm live is
+      how you catch a doomed run in ten minutes rather than ten hours.</dd></div>
+
+    <div><dt>Kaggle</dt>
+      <dd>Free GPU time &mdash; 30 hours a week, sessions capped around 12 hours. The
+      cap is why resume matters, and working around it is a real infrastructure skill
+      rather than a chore.</dd></div>
+
+    <div><dt><code>lm-evaluation-harness</code></dt>
+      <dd>The standard tool for running benchmarks, so your numbers are comparable
+      with published ones instead of measured your own private way.</dd></div>
+  </dl>
+</section>
+
+<p class="empty hide" id="none">No terms match that filter.</p>
+
+<footer>
+  Numbers cited come from bench_gemm.py and bench_train.py, run 4 September on
+  M5 Pro / 24 GB / torch 2.14 / Python 3.13, and from the build plan derived from them.<br>
+  Marked terms are the twenty-two to learn first. Everything else can wait until the
+  stage that needs it.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var q = document.getElementById('q'),
+      btn = document.getElementById('coreBtn'),
+      count = document.getElementById('count'),
+      none = document.getElementById('none'),
+      rows = Array.prototype.slice.call(document.querySelectorAll('dl > div')),
+      secs = Array.prototype.slice.call(document.querySelectorAll('section')),
+      coreOnly = false;
+
+  rows.forEach(function(r){ r._t = r.textContent.toLowerCase(); });
+
+  function apply(){
+    var term = q.value.trim().toLowerCase(), shown = 0;
+    rows.forEach(function(r){
+      var ok = (!term || r._t.indexOf(term) !== -1) &&
+               (!coreOnly || r.hasAttribute('data-core'));
+      r.classList.toggle('hide', !ok);
+      if (ok) shown++;
+    });
+    secs.forEach(function(s){
+      var any = s.querySelectorAll('dl > div:not(.hide)').length > 0;
+      s.classList.toggle('hide', !any);
+    });
+    none.classList.toggle('hide', shown > 0);
+    count.textContent = shown + ' of ' + rows.length + ' terms';
+  }
+
+  q.addEventListener('input', apply);
+  btn.addEventListener('click', function(){
+    coreOnly = !coreOnly;
+    btn.setAttribute('aria-pressed', String(coreOnly));
+    apply();
+  });
+  apply();
+})();
+</script>

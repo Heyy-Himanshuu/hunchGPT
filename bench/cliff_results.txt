@@ -1,0 +1,22 @@
+find_cliff — 12L x 768d x 12h, ctx 1024, vocab 16384
+wired memory limit: 19.1 GB
+swap in use at start: 1251 MB
+
+batch  tokens      step   throughput      eff     live    total      swap
+--------------------------------------------------------------------------
+    1    1024     129ms      7954/s   5.59TF   1.61GB   3.68GB   +1670MB
+    2    2048     224ms      9141/s   6.43TF   1.60GB   5.76GB   +1515MB
+    4    4096     418ms      9801/s   6.89TF   1.58GB   7.94GB   +1196MB
+    6    6144     617ms      9962/s   7.01TF   1.58GB  11.16GB   +2030MB
+    8    8192     821ms      9981/s   7.02TF   1.57GB  14.52GB   +2797MB
+   10   10240    1024ms      9997/s   7.03TF   1.57GB  18.14GB   +1962MB
+   12   12288    1340ms      9170/s   6.45TF   1.58GB  20.35GB    +963MB
+  batch 16  TIMEOUT after 120s — almost certainly swapping
+
+stopped at batch 16: config did not complete
+
+LARGEST SAFE micro-batch: 12  (12,288 tokens per forward pass)
+  throughput 9,170 tok/s at 6.45 TFLOPS
+  memory 1.58 GB live / 20.35 GB including cache
+  -> use accumulation 21 for a ~262,144-token effective batch
+  -> 1.95B tokens would take 59.1 hours (2.46 days)

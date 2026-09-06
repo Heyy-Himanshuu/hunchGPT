@@ -24,3 +24,6 @@ __pycache__/
 # Editors
 .vscode/
 .idea/
+
+# Third-party source material — kept locally for study, not republished
+reference/*.txt

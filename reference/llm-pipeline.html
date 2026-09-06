@@ -1,0 +1,578 @@
+<title>Pretrain, Finetune, Reward</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#f4f6f9; --surface:#ffffff; --surface-2:#eef1f6;
+  --ink:#151821; --ink-mid:#454f61; --ink-soft:#6b7688;
+  --rule:#dde2ea; --rule-strong:#c3cbd8;
+  --s1:#33507e; --s2:#14776a; --s3:#a4680f; --danger:#a3372c;
+  --s1-wash:#e8edf6; --s2-wash:#e2f1ee; --s3-wash:#f6eddc; --danger-wash:#f7e8e5;
+  --display:"Familjen Grotesk",system-ui,sans-serif;
+  --body:"Newsreader",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#101319; --surface:#171b23; --surface-2:#1e232d;
+    --ink:#e9ecf3; --ink-mid:#b0b9c8; --ink-soft:#8b95a6;
+    --rule:#282f3b; --rule-strong:#3a4351;
+    --s1:#8aabde; --s2:#48c4ae; --s3:#e2a94f; --danger:#e08276;
+    --s1-wash:#1a2233; --s2-wash:#12292a; --s3-wash:#2b2417; --danger-wash:#2e1c1a;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#101319; --surface:#171b23; --surface-2:#1e232d;
+  --ink:#e9ecf3; --ink-mid:#b0b9c8; --ink-soft:#8b95a6;
+  --rule:#282f3b; --rule-strong:#3a4351;
+  --s1:#8aabde; --s2:#48c4ae; --s3:#e2a94f; --danger:#e08276;
+  --s1-wash:#1a2233; --s2-wash:#12292a; --s3-wash:#2b2417; --danger-wash:#2e1c1a;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);
+  font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 28px 96px}
+h1,h2,h3,.eyebrow,.stage-n,th,.btn{font-family:var(--display)}
+h1{font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.04;font-weight:700;
+  letter-spacing:-.024em;margin:0 0 18px;text-wrap:balance}
+h2{font-size:clamp(1.4rem,2.6vw,1.85rem);font-weight:600;letter-spacing:-.016em;
+  margin:0 0 14px;text-wrap:balance;line-height:1.16}
+h3{font-size:1.06rem;font-weight:600;margin:0 0 8px;letter-spacing:-.008em}
+p{margin:0 0 15px;max-width:66ch}
+a{color:var(--s1);text-decoration:none;border-bottom:1px solid var(--rule-strong)}
+a:hover{border-bottom-color:currentColor}
+a:focus-visible{outline:2px solid var(--s1);outline-offset:3px;border-radius:2px}
+.eyebrow{font-family:var(--mono);font-size:.7rem;font-weight:500;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* header */
+header{padding:64px 0 40px;border-bottom:1px solid var(--rule)}
+.meta{font-family:var(--mono);font-size:.78rem;color:var(--ink-soft);
+  display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px}
+.lede{font-size:1.16rem;color:var(--ink-mid);max-width:62ch;margin-top:6px}
+.lede strong{color:var(--ink);font-weight:600}
+
+/* figure */
+figure{margin:34px 0 8px}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+figcaption{font-family:var(--mono);font-size:.74rem;color:var(--ink-soft);
+  line-height:1.55;margin-top:12px;max-width:74ch}
+.scroll{overflow-x:auto}
+
+/* sections */
+section{padding:44px 0;border-bottom:1px solid var(--rule)}
+.stage-head{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+.stage-n{font-family:var(--mono);font-size:.74rem;font-weight:500;letter-spacing:.1em;
+  padding:4px 9px;border-radius:3px;white-space:nowrap}
+.s1 .stage-n{background:var(--s1-wash);color:var(--s1)}
+.s2 .stage-n{background:var(--s2-wash);color:var(--s2)}
+.s3 .stage-n{background:var(--s3-wash);color:var(--s3)}
+.s1 h2{color:var(--s1)} .s2 h2{color:var(--s2)} .s3 h2{color:var(--s3)}
+
+/* io strip: what goes in / what comes out */
+.io{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);
+  border:1px solid var(--rule);border-radius:4px;margin:22px 0 26px}
+.io>div{background:var(--surface);padding:15px 17px}
+.io .eyebrow{display:block;margin-bottom:5px}
+.io p{margin:0;font-size:.94rem;color:var(--ink-mid);max-width:none}
+.io code{font-family:var(--mono);font-size:.85em;color:var(--ink)}
+
+/* numbers */
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0 4px}
+caption{text-align:left;font-family:var(--mono);font-size:.72rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding-bottom:9px}
+th{text-align:left;font-weight:600;font-size:.74rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);padding:0 16px 7px 0;
+  border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;
+  color:var(--ink-mid)}
+td:first-child{color:var(--ink);white-space:nowrap}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* quirks */
+.quirk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  gap:8px 34px;padding:18px 0;border-bottom:1px solid var(--rule);align-items:start}
+.quirk:last-child{border-bottom:0}
+.quirk h3{margin:0}
+.quirk p{margin:0;font-size:.95rem;color:var(--ink-mid)}
+.cause{font-family:var(--mono);font-size:.7rem;letter-spacing:.07em;
+  text-transform:uppercase;display:inline-block;margin-top:7px;padding:3px 7px;border-radius:3px}
+.c1{background:var(--s1-wash);color:var(--s1)}
+.c2{background:var(--s2-wash);color:var(--s2)}
+.c3{background:var(--s3-wash);color:var(--s3)}
+.c0{background:var(--surface-2);color:var(--ink-soft)}
+.cx{background:var(--danger-wash);color:var(--danger)}
+
+/* pull */
+.pull{border-left:2px solid var(--s3);padding:2px 0 2px 20px;margin:24px 0;
+  font-size:1.08rem;color:var(--ink);max-width:60ch}
+.pull span{color:var(--ink-soft);font-family:var(--mono);font-size:.74rem;
+  display:block;margin-top:9px;letter-spacing:.05em}
+
+/* build tie-in */
+.build{background:var(--surface);border:1px solid var(--rule);border-radius:5px;
+  padding:26px 28px;margin-top:26px}
+.build ul{margin:14px 0 0;padding-left:0;list-style:none;display:grid;gap:11px}
+.build li{display:grid;grid-template-columns:auto 1fr;gap:13px;align-items:baseline;
+  font-size:.95rem;color:var(--ink-mid)}
+.build li b{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;
+  padding:3px 7px;border-radius:3px;white-space:nowrap;font-weight:500}
+
+/* chapters */
+.chapters{columns:2;column-gap:44px;margin-top:8px}
+@media (max-width:660px){.chapters{columns:1}}
+.ch{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:5px 0;
+  break-inside:avoid;font-size:.9rem;color:var(--ink-mid)}
+.ch time{font-family:var(--mono);font-variant-numeric:tabular-nums;
+  color:var(--ink-soft);font-size:.82rem}
+footer{padding:34px 0 0;font-family:var(--mono);font-size:.76rem;color:var(--ink-soft)}
+@media (max-width:640px){
+  .io,.quirk{grid-template-columns:1fr}
+  .quirk{gap:6px}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Andrej Karpathy &middot; Deep Dive into LLMs like ChatGPT</p>
+  <h1>Pretrain, Finetune, Reward</h1>
+  <p class="lede">Three and a half hours reduce to one idea: ChatGPT is built in
+  <strong>three sequential stages</strong>, and all three run the <strong>same
+  algorithm</strong> &mdash; predict the next token. The only thing that changes
+  between them is the data you feed it. Everything the model does well, and every
+  strange way it fails, follows from that.</p>
+  <div class="meta">
+    <span>3h 31m &middot; 5 Feb 2025</span>
+    <span>24 chapters</span>
+    <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">youtube.com/watch?v=7xTGNNLPyMI</a>
+  </div>
+</header>
+
+<section>
+  <h2>The whole pipeline on one page</h2>
+  <p>Each stage inherits the weights of the one before it and keeps training them.
+  No stage replaces the previous model &mdash; it continues it, on different data,
+  toward a different goal.</p>
+
+  <figure class="scroll">
+    <svg viewBox="0 0 940 366" role="img" aria-label="Three-stage pipeline: pretraining on 15 trillion internet tokens produces a base model; supervised finetuning on ideal conversations turns it into an assistant; reinforcement learning on graded attempts turns it into a reasoning model. All three stages run the same next-token-prediction algorithm.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+                markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <!-- data sources -->
+      <g font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">
+        <rect x="36" y="14" width="228" height="54" rx="3" fill="var(--s1-wash)"
+              stroke="var(--s1)" stroke-width="1"/>
+        <text x="150" y="35" fill="var(--s1)" font-weight="500">filtered internet text</text>
+        <text x="150" y="53" fill="var(--ink-soft)">~15T tokens &middot; 44 TB</text>
+
+        <rect x="356" y="14" width="228" height="54" rx="3" fill="var(--s2-wash)"
+              stroke="var(--s2)" stroke-width="1"/>
+        <text x="470" y="35" fill="var(--s2)" font-weight="500">ideal conversations</text>
+        <text x="470" y="53" fill="var(--ink-soft)">written to a labeling manual</text>
+
+        <rect x="676" y="14" width="228" height="54" rx="3" fill="var(--s3-wash)"
+              stroke="var(--s3)" stroke-width="1"/>
+        <text x="790" y="35" fill="var(--s3)" font-weight="500">its own graded attempts</text>
+        <text x="790" y="53" fill="var(--ink-soft)">keep only what checks out</text>
+      </g>
+
+      <!-- feed arrows -->
+      <g stroke="currentColor" stroke-width="1.3" marker-end="url(#ar)" opacity=".55">
+        <line x1="150" y1="70" x2="150" y2="116"/>
+        <line x1="470" y1="70" x2="470" y2="116"/>
+        <line x1="790" y1="70" x2="790" y2="116"/>
+      </g>
+
+      <!-- stage boxes -->
+      <g font-family="Familjen Grotesk, sans-serif" text-anchor="middle">
+        <rect x="36" y="122" width="228" height="82" rx="4" fill="var(--surface)"
+              stroke="var(--s1)" stroke-width="1.8"/>
+        <text x="150" y="152" font-size="16" font-weight="600" fill="var(--s1)">PRETRAINING</text>
+        <text x="150" y="177" font-size="11.5" font-family="IBM Plex Mono, monospace"
+              fill="var(--ink-soft)">months, thousands of GPUs</text>
+
+        <rect x="356" y="122" width="228" height="82" rx="4" fill="var(--surface)"
+              stroke="var(--s2)" stroke-width="1.8"/>
+        <text x="470" y="152" font-size="16" font-weight="600" fill="var(--s2)">FINETUNING</text>
+        <text x="470" y="177" font-size="11.5" font-family="IBM Plex Mono, monospace"
+              fill="var(--ink-soft)">supervised &middot; hours to days</text>
+
+        <rect x="676" y="122" width="228" height="82" rx="4" fill="var(--surface)"
+              stroke="var(--s3)" stroke-width="1.8"/>
+        <text x="790" y="152" font-size="16" font-weight="600" fill="var(--s3)">REINFORCEMENT</text>
+        <text x="790" y="177" font-size="11.5" font-family="IBM Plex Mono, monospace"
+              fill="var(--ink-soft)">trial and error at scale</text>
+      </g>
+
+      <!-- handoff arrows -->
+      <g stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)">
+        <line x1="266" y1="163" x2="348" y2="163"/>
+        <line x1="586" y1="163" x2="668" y2="163"/>
+      </g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle"
+         fill="var(--ink-soft)">
+        <text x="307" y="155">weights</text>
+        <text x="627" y="155">weights</text>
+      </g>
+
+      <!-- outputs -->
+      <g stroke="currentColor" stroke-width="1.3" marker-end="url(#ar)" opacity=".55">
+        <line x1="150" y1="206" x2="150" y2="240"/>
+        <line x1="470" y1="206" x2="470" y2="240"/>
+        <line x1="790" y1="206" x2="790" y2="240"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="150" y="262" font-family="Familjen Grotesk, sans-serif" font-size="14.5"
+              font-weight="600" fill="var(--ink)">base model</text>
+        <text x="150" y="281" font-family="IBM Plex Mono, monospace" font-size="11"
+              fill="var(--ink-soft)">an internet text simulator</text>
+
+        <text x="470" y="262" font-family="Familjen Grotesk, sans-serif" font-size="14.5"
+              font-weight="600" fill="var(--ink)">assistant</text>
+        <text x="470" y="281" font-family="IBM Plex Mono, monospace" font-size="11"
+              fill="var(--ink-soft)">answers, refuses, has a tone</text>
+
+        <text x="790" y="262" font-family="Familjen Grotesk, sans-serif" font-size="14.5"
+              font-weight="600" fill="var(--ink)">reasoning model</text>
+        <text x="790" y="281" font-family="IBM Plex Mono, monospace" font-size="11"
+              fill="var(--ink-soft)">discovers how to think</text>
+      </g>
+
+      <!-- unifying bar: the thesis -->
+      <rect x="36" y="308" width="868" height="42" rx="3" fill="var(--surface-2)"
+            stroke="var(--rule-strong)" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="470" y="334" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+            font-size="12" fill="var(--ink-mid)">
+        identical algorithm throughout &mdash; adjust weights to predict the next token
+      </text>
+    </svg>
+    <figcaption>The dashed bar is the point of the video: nothing about the training
+    objective changes across the three stages. Swapping the dataset is what turns a
+    text simulator into an assistant, and then into something that reasons.</figcaption>
+  </figure>
+</section>
+
+<section class="s1">
+  <div class="stage-head"><span class="stage-n">STAGE 01</span><h2>Pretraining</h2></div>
+  <p class="eyebrow">Chapters 0:01:00 &ndash; 0:59:23</p>
+
+  <div class="io">
+    <div><span class="eyebrow">Goes in</span><p>The public internet, aggressively
+      filtered. <code>FineWeb</code> from HuggingFace is the open stand-in for what
+      every lab keeps privately.</p></div>
+    <div><span class="eyebrow">Comes out</span><p>A <code>base model</code> &mdash; not
+      an assistant. It continues text rather than answering, and will happily dream
+      a plausible web page.</p></div>
+  </div>
+
+  <p>The filter chain matters more than people expect: URL blocklists, then text
+  extracted out of raw HTML, then language identification, then deduplication, then
+  stripping personal information. What survives is a fraction of what went in.</p>
+
+  <p><strong>Tokenization</strong> comes next, and it is the source of a surprising
+  number of the model's later weaknesses. A network needs a one-dimensional sequence
+  drawn from a fixed, finite symbol set. Raw bytes would make sequences far too long,
+  so byte-pair encoding repeatedly merges the most frequent adjacent pair, trading
+  sequence length against vocabulary size until it settles somewhere around 100,000
+  symbols for a frontier model.</p>
+
+  <p>Then the actual training: feed in a window of tokens, read out a probability
+  distribution over the next one, and nudge billions of randomly-initialised weights
+  until those predictions match the statistics of the corpus. Generation is the same
+  machinery run forward &mdash; sample a token from the distribution, append it, repeat.</p>
+
+  <table>
+    <caption>GPT-2, 2019 &mdash; where the modern stack first appears whole</caption>
+    <thead><tr><th>Property</th><th>Value</th><th>Karpathy's note</th></tr></thead>
+    <tbody>
+      <tr><td>Parameters</td><td class="num">1.5 B</td><td>Every component is still recognisable today</td></tr>
+      <tr><td>Training tokens</td><td class="num">100 B</td><td>Small by current standards</td></tr>
+      <tr><td>Context length</td><td class="num">1,024</td><td>Frontier models now run 100&times; longer</td></tr>
+    </tbody>
+  </table>
+
+  <p>His framing of the base model is the part worth carrying forward: its knowledge
+  is a <em>vague recollection</em>, like something you skimmed a month ago &mdash; not
+  a lookup table. That single distinction explains most of the reliability problems
+  further down the page.</p>
+</section>
+
+<section class="s2">
+  <div class="stage-head"><span class="stage-n">STAGE 02</span><h2>Supervised finetuning</h2></div>
+  <p class="eyebrow">Chapters 0:59:23 &ndash; 1:20:32</p>
+
+  <div class="io">
+    <div><span class="eyebrow">Goes in</span><p>Conversations. Human labelers, working
+      from a written manual, compose the ideal assistant reply turn by turn.</p></div>
+    <div><span class="eyebrow">Comes out</span><p>An <code>assistant</code> &mdash;
+      something that answers questions, holds a consistent tone, and declines what it
+      is told to decline.</p></div>
+  </div>
+
+  <p>Algorithmically, <em>nothing changes here</em>. Same objective, same optimiser,
+  same next-token loss. You swap internet documents for conversations and keep going.
+  Turns get encoded into the token stream using special delimiter tokens the model
+  learns to respect, which is how it knows where the user stops and it starts.</p>
+
+  <p>This approach traces back to InstructGPT in 2022. Modern datasets are largely
+  model-assisted rather than written by hand end to end, but the shape is the same:
+  demonstrations of the behaviour you want.</p>
+
+  <div class="pull">When you ask ChatGPT a question, you are getting a statistical
+  simulation of a human labeler following a labeling document &mdash; not an oracle,
+  and not a person.
+  <span>the mental model the video keeps returning to</span></div>
+
+  <p>Personality, helpfulness, and refusals are all specified at this stage, in that
+  manual. There is no separate module for any of them.</p>
+</section>
+
+<section class="s3">
+  <div class="stage-head"><span class="stage-n">STAGE 03</span><h2>Reinforcement learning</h2></div>
+  <p class="eyebrow">Chapters 2:07:28 &ndash; 3:09:39</p>
+
+  <div class="io">
+    <div><span class="eyebrow">Goes in</span><p>The model's own attempts at problems,
+      kept or discarded by whether they reached the right answer.</p></div>
+    <div><span class="eyebrow">Comes out</span><p>A <code>reasoning model</code> that
+      works through problems in steps it was never shown.</p></div>
+  </div>
+
+  <p>Here is the wall that finetuning hits. Give a labeler a maths problem with four
+  valid solution paths and ask which to put in the training set &mdash; they genuinely
+  do not know. A chain of reasoning that reads well to a human may be a poor path for
+  a model to follow token by token, because the two have different strengths.</p>
+
+  <p>So stop demonstrating and start searching. Let the model generate many attempts,
+  keep the ones that reach the correct answer, and train on those. Trial and error,
+  with the model discovering which reasoning paths work <em>for it</em>.</p>
+
+  <p>The emergent result is the striking part. Nobody wrote backtracking or
+  self-correction into a dataset; under RL the model starts producing longer responses,
+  re-deriving intermediate results, and reconsidering its own steps, because those
+  behaviours raise the hit rate. <strong>DeepSeek-R1</strong> in 2025 was the paper
+  that discussed this publicly in detail &mdash; frontier labs were already doing it
+  without saying much.</p>
+
+  <p>The precedent he reaches for is <strong>AlphaGo</strong>: reinforcement learning
+  blew straight past imitation of human games, and produced moves no human would have
+  played. Whether LLM reasoning follows that curve is the open question the video
+  leaves you with.</p>
+
+  <h3 style="margin-top:30px">Where answers cannot be checked: RLHF</h3>
+  <p>Maths and code are <em>verifiable</em> &mdash; grade by exact match, or hand the
+  solution to a model judge. But most of what people ask has no grader. Nothing
+  automatically scores &ldquo;write a joke about pelicans&rdquo;.</p>
+
+  <p>The workaround is indirect: collect human <em>rankings</em> of model outputs,
+  train a reward model to imitate those rankings, then run RL against that reward
+  model instead of against people. It scales, because you only pay humans once.</p>
+
+  <figure class="scroll">
+    <svg viewBox="0 0 940 258" role="img" aria-label="Two reinforcement learning paths. In verifiable domains an automatic checker grades attempts directly and training can run indefinitely. In unverifiable domains a reward model trained on human rankings stands in for the grader, and reinforcement learning eventually finds adversarial inputs that fool it, so runs must be capped.">
+      <defs>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+                markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <g font-family="IBM Plex Mono, monospace" font-size="11.5">
+        <text x="16" y="20" fill="var(--s2)" font-weight="500">VERIFIABLE &mdash; maths, code</text>
+        <text x="16" y="146" fill="var(--danger)" font-weight="500">UNVERIFIABLE &mdash; jokes, summaries, style</text>
+      </g>
+
+      <!-- verifiable row -->
+      <g font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">
+        <rect x="16" y="36" width="150" height="46" rx="3" fill="var(--surface)"
+              stroke="var(--rule-strong)"/>
+        <text x="91" y="64" fill="var(--ink)">model attempts</text>
+
+        <rect x="266" y="36" width="170" height="46" rx="3" fill="var(--s2-wash)"
+              stroke="var(--s2)" stroke-width="1.6"/>
+        <text x="351" y="58" fill="var(--s2)" font-weight="500">exact-match check</text>
+        <text x="351" y="74" fill="var(--ink-soft)" font-size="10.5">ground truth known</text>
+
+        <rect x="536" y="36" width="150" height="46" rx="3" fill="var(--surface)"
+              stroke="var(--rule-strong)"/>
+        <text x="611" y="64" fill="var(--ink)">train on winners</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4" marker-end="url(#ar2)">
+        <line x1="168" y1="59" x2="258" y2="59"/>
+        <line x1="438" y1="59" x2="528" y2="59"/>
+      </g>
+      <path d="M611 84 L611 104 L91 104 L91 86" fill="none" stroke="var(--s2)"
+            stroke-width="1.4" marker-end="url(#ar2)"/>
+      <text x="351" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+            font-size="10.5" fill="var(--s2)">loop can run indefinitely</text>
+
+      <!-- unverifiable row -->
+      <g font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">
+        <rect x="16" y="162" width="150" height="46" rx="3" fill="var(--surface)"
+              stroke="var(--rule-strong)"/>
+        <text x="91" y="190" fill="var(--ink)">model attempts</text>
+
+        <rect x="266" y="162" width="170" height="46" rx="3" fill="var(--danger-wash)"
+              stroke="var(--danger)" stroke-width="1.6"/>
+        <text x="351" y="184" fill="var(--danger)" font-weight="500">reward model</text>
+        <text x="351" y="200" fill="var(--ink-soft)" font-size="10.5">imitates human ranking</text>
+
+        <rect x="536" y="162" width="150" height="46" rx="3" fill="var(--surface)"
+              stroke="var(--rule-strong)"/>
+        <text x="611" y="190" fill="var(--ink)">train on winners</text>
+
+        <rect x="756" y="162" width="168" height="46" rx="3" fill="var(--surface)"
+              stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <text x="840" y="184" fill="var(--danger)" font-weight="500">RL games it</text>
+        <text x="840" y="200" fill="var(--ink-soft)" font-size="10.5">nonsense scores highly</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4" marker-end="url(#ar2)">
+        <line x1="168" y1="185" x2="258" y2="185"/>
+        <line x1="438" y1="185" x2="528" y2="185"/>
+      </g>
+      <line x1="688" y1="185" x2="748" y2="185" stroke="var(--danger)" stroke-width="1.4"
+            stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+      <path d="M611 210 L611 230 L91 230 L91 212" fill="none" stroke="var(--danger)"
+            stroke-width="1.4" marker-end="url(#ar2)"/>
+      <text x="351" y="226" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+            font-size="10.5" fill="var(--danger)">must be capped &mdash; a few hundred steps</text>
+    </svg>
+    <figcaption>The difference between the two rows is the grader. A real checker
+    cannot be fooled, so the top loop runs as long as you like. A reward model is
+    itself a neural network, so optimising against it eventually finds adversarial
+    inputs that score absurdly well while being gibberish &mdash; which is why RLHF
+    runs get stopped early rather than left to converge.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Why it behaves strangely</h2>
+  <p>The middle third of the video is the most practically useful part: every quirk
+  gets traced back to a specific stage of the pipeline rather than treated as
+  mysterious.</p>
+
+  <div class="quirk">
+    <div><h3>Hallucination</h3><span class="cause c2">caused by stage 02</span></div>
+    <p>Every conversation in the finetuning set is answered confidently, so the model
+    continues that pattern even with nothing to draw on. The fixes follow directly:
+    probe the model to find what it does not know and add explicit
+    &ldquo;I don't know&rdquo; examples, and give it a search tool so it can look
+    things up instead of guessing.</p>
+  </div>
+
+  <div class="quirk">
+    <div><h3>Unreliable recall</h3><span class="cause c1">caused by stage 01</span></div>
+    <p>Weights hold a vague recollection; the context window is working memory with
+    direct access. Pasting the relevant text into the prompt beats asking the model
+    to remember it &mdash; not a trick, a consequence of where the information lives.</p>
+  </div>
+
+  <div class="quirk">
+    <div><h3>It needs tokens to think</h3><span class="cause c0">architectural</span></div>
+    <p>Compute per token is finite and fixed, so reasoning has to spread across many
+    tokens. Demanding an immediate answer starves it of the steps it needs; letting it
+    work through intermediates, or calling out to code for arithmetic, does not.</p>
+  </div>
+
+  <div class="quirk">
+    <div><h3>Cannot spell or count characters</h3><span class="cause c1">tokenization</span></div>
+    <p>It sees tokens, not letters. Character-level tasks &mdash; reverse this string,
+    take every third letter, count the r's &mdash; ask about a structure the model has
+    no direct view of.</p>
+  </div>
+
+  <div class="quirk">
+    <div><h3>&ldquo;Who are you&rdquo; has no real answer</h3><span class="cause c0">no persistent self</span></div>
+    <p>There is no continuous entity. It boots, processes tokens, and shuts down; the
+    context is discarded and the next conversation starts from scratch. Any answer
+    about itself comes from training data or a hardcoded system prompt.</p>
+  </div>
+
+  <div class="quirk">
+    <div><h3>Jagged intelligence</h3><span class="cause cx">partly unexplained</span></div>
+    <p>Superhuman on genuinely hard problems, then unable to say whether 9.11 is
+    larger than 9.9. Karpathy is candid that some of these edges leave you scratching
+    your head even with a full picture of how the models work.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Where this goes next</h2>
+  <p>Multimodality does not need a new paradigm &mdash; audio and images can be
+  tokenized and dropped into exactly the pipeline above, which is why native
+  listening, speaking, and seeing arrive without rearchitecting anything. Beyond
+  that: agents that carry out long, multi-step tasks under human supervision, shifting
+  the job from answering prompts to overseeing work.</p>
+  <p>For keeping current he names three places &mdash; the <strong>LM Arena</strong>
+  leaderboard for ranking by blind human preference, the <strong>AI News</strong>
+  newsletter, and following practitioners directly. To actually run things: provider
+  sites for closed models, an inference host like Together for open weights, and
+  LM Studio for running locally. Base models remain the hardest to find.</p>
+</section>
+
+<section style="border-bottom:0">
+  <h2>What this means for the build on your Mac</h2>
+  <div class="build">
+    <p style="margin:0;color:var(--ink-mid)">Mapping the three stages onto the numbers
+    the benchmark actually produced on the M5 Pro:</p>
+    <ul>
+      <li><b class="c1">STAGE 01</b><span>Reachable. A 124M base model at
+        Chinchilla-optimal tokens measured out at roughly 3.6 days of continuous
+        training &mdash; the same GPT-2-class stack the video walks through at
+        0:31:09.</span></li>
+      <li><b class="c2">STAGE 02</b><span>Also reachable, and cheap by comparison.
+        Identical loop to pretraining, far fewer tokens. This is the step that turns
+        your base model from a text continuer into something you can talk to.</span></li>
+      <li><b class="c3">STAGE 03</b><span>The expensive one. Generating many attempts
+        per problem multiplies compute, so treat RL as a stretch goal rather than part
+        of the first pass.</span></li>
+      <li><b class="c0">TOKENIZER</b><span>The two tokenization chapters are the direct
+        argument for dropping to a 16k vocabulary &mdash; the benchmark showed the
+        50,304-token embedding consuming 19.3M of 30M parameters in the smallest
+        config.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Chapter index</h2>
+  <div class="chapters">
+    <div class="ch"><time>0:00:00</time><span>introduction</span></div>
+    <div class="ch"><time>0:01:00</time><span>pretraining data (internet)</span></div>
+    <div class="ch"><time>0:07:47</time><span>tokenization</span></div>
+    <div class="ch"><time>0:14:27</time><span>neural network I/O</span></div>
+    <div class="ch"><time>0:20:11</time><span>neural network internals</span></div>
+    <div class="ch"><time>0:26:01</time><span>inference</span></div>
+    <div class="ch"><time>0:31:09</time><span>GPT-2: training and inference</span></div>
+    <div class="ch"><time>0:42:52</time><span>Llama 3.1 base model inference</span></div>
+    <div class="ch"><time>0:59:23</time><span>pretraining to post-training</span></div>
+    <div class="ch"><time>1:01:06</time><span>post-training data (conversations)</span></div>
+    <div class="ch"><time>1:20:32</time><span>hallucinations, tool use, working memory</span></div>
+    <div class="ch"><time>1:41:46</time><span>knowledge of self</span></div>
+    <div class="ch"><time>1:46:56</time><span>models need tokens to think</span></div>
+    <div class="ch"><time>2:01:11</time><span>tokenization revisited: spelling</span></div>
+    <div class="ch"><time>2:04:53</time><span>jagged intelligence</span></div>
+    <div class="ch"><time>2:07:28</time><span>supervised finetuning to RL</span></div>
+    <div class="ch"><time>2:14:42</time><span>reinforcement learning</span></div>
+    <div class="ch"><time>2:27:47</time><span>DeepSeek-R1</span></div>
+    <div class="ch"><time>2:42:07</time><span>AlphaGo</span></div>
+    <div class="ch"><time>2:48:26</time><span>RLHF</span></div>
+    <div class="ch"><time>3:09:39</time><span>preview of things to come</span></div>
+    <div class="ch"><time>3:15:15</time><span>keeping track of LLMs</span></div>
+    <div class="ch"><time>3:18:34</time><span>where to find LLMs</span></div>
+    <div class="ch"><time>3:21:46</time><span>grand summary</span></div>
+  </div>
+  <footer>Summarised from the talk. Full timestamped transcript saved locally at
+  <code>reference/karpathy-deep-dive-transcript.txt</code>.</footer>
+</section>
+
+</div>
