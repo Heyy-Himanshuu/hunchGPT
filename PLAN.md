@@ -39,7 +39,8 @@ I have no machine-learning background. The plan assumes that, all the way throug
 | ✅ Concept 4 learned | softmax: logits into percentages, only gaps matter, temperature |
 | ✅ Concept 5 learned | cross-entropy: -log(prob of right answer), averaged; perplexity |
 | ✅ Concept 6 learned | activation functions: stacked layers collapse without a bend; ReLU, ReLU² |
-| ⬜ **Concept 7 — next** | **normalisation: keeping numbers from growing out of control** |
+| ✅ Concept 7 learned | normalisation: sizes explode/vanish over depth; RMSNorm and its dials |
+| ⬜ **Concept 8 — next** | **residual connections: adding instead of replacing** |
 | ⬜ Tokenizer | turning text into numbers |
 | ⬜ Data pipeline | preparing 8.7 GB of text to train on |
 
@@ -64,7 +65,7 @@ We do not learn all of these before writing code. We learn one, then use it.
 4. ✅ **Softmax** — turning a list of raw scores into percentages that add up to 100
 5. ✅ **Cross-entropy** — the wrongness score used when predicting the next word
 6. ✅ **Activation functions** — why a network needs a bend in it, or depth is pointless
-7. **Normalisation** — stopping numbers from growing out of control as they pass
+7. ✅ **Normalisation** — stopping numbers from growing out of control as they pass
    through many steps
 8. **Residual connections** — why each step adds to its input rather than replacing
    it, and why deep networks do not work without this
