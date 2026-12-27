@@ -37,7 +37,8 @@ I have no machine-learning background. The plan assumes that, all the way throug
 | ✅ Concept 2 learned | how the dials get adjusted: slope, gradient descent, learning rate |
 | ✅ Concept 3 learned | letting PyTorch do the adjusting: optimizer, zero_grad, SGD vs Adam |
 | ✅ Concept 4 learned | softmax: logits into percentages, only gaps matter, temperature |
-| ⬜ **Concept 5 — next** | **cross-entropy: the wrongness score for guessing the next token** |
+| ✅ Concept 5 learned | cross-entropy: -log(prob of right answer), averaged; perplexity |
+| ⬜ **Concept 6 — next** | **activation functions: why a network needs a bend** |
 | ⬜ Tokenizer | turning text into numbers |
 | ⬜ Data pipeline | preparing 8.7 GB of text to train on |
 
@@ -60,7 +61,7 @@ We do not learn all of these before writing code. We learn one, then use it.
 ### B. Turning numbers into predictions
 
 4. ✅ **Softmax** — turning a list of raw scores into percentages that add up to 100
-5. **Cross-entropy** — the wrongness score used when predicting the next word
+5. ✅ **Cross-entropy** — the wrongness score used when predicting the next word
 6. **Activation functions** — why a network needs a bend in it, or depth is pointless
 7. **Normalisation** — stopping numbers from growing out of control as they pass
    through many steps
