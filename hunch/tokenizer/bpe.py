@@ -112,6 +112,9 @@ def train(texts: Iterable[str], vocab_size: int, verbose: bool = False) -> list[
 
         if verbose and len(merges) % 1000 == 0:
             print(f"merge {len(merges):>6,} / {n_merges:,}   count {-neg:,}")
+    if len(merges) < n_merges:
+        import warnings
+        warnings.warn(f"text ran out of pairs: learned {len(merges)} of {n_merges} merges")
     return merges
 
 

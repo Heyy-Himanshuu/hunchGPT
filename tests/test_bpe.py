@@ -20,10 +20,16 @@ TRICKY = [
 ]
 
 
+def training_text() -> str:
+    """data_sample.txt if present (it is gitignored), else the committed reference docs."""
+    if SAMPLE.exists():
+        return SAMPLE.read_text()
+    return "\n".join(p.read_text() for p in sorted((ROOT / "reference").glob("*.html")))
+
+
 @pytest.fixture(scope="module")
 def tok():
-    text = SAMPLE.read_text() if SAMPLE.exists() else " ".join(TRICKY) * 200
-    return bpe.Tokenizer(bpe.train([text], vocab_size=1024))
+    return bpe.Tokenizer(bpe.train([training_text()], vocab_size=1024))
 
 
 def test_vocab_size(tok):
@@ -42,9 +48,7 @@ def test_fast_matches_reference(tok, text):
 
 
 def test_fast_matches_reference_on_sample(tok):
-    if not SAMPLE.exists():
-        pytest.skip("no data_sample.txt")
-    text = SAMPLE.read_text()
+    text = training_text()
     assert tok.fast().encode_ordinary(text) == tok.encode(text)
 
 
