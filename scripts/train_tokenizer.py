@@ -53,3 +53,8 @@ print(f"saved {args.out}: vocab {tok.vocab_size:,}")
 print(f"held-out: {n_bytes / n_tokens:.2f} bytes per token  (higher = better compression)")
 print("longest tokens:", sorted((tok.vocab[i] for i in range(256, 256 + len(merges))),
                                 key=len)[-8:])
+
+# The HuggingFace stream's background threads can hang the interpreter on exit once
+# we stop reading early. Everything is saved and checked by now, so leave at once.
+import os
+os._exit(0)

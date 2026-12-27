@@ -42,8 +42,9 @@ I have no machine-learning background. The plan assumes that, all the way throug
 | ✅ Concept 7 learned | normalisation: sizes explode/vanish over depth; RMSNorm and its dials |
 | ✅ Concept 8 learned | residual connections: x = x + block(x) keeps input and slopes alive |
 | ✅ Concepts 9–19 overviewed | brief overview only (27 Dec 2026); details learned while building |
-| ⬜ Tokenizer | turning text into numbers |
-| ⬜ Data pipeline | preparing 8.7 GB of text to train on |
+| ✅ Tokenizer | 16,384-token BPE vocabulary, written from scratch |
+| ◐ Data pipeline | code done and tested; the bulk run happens on Daytona |
+| ◐ Model | written and tested; training loop next |
 
 ---
 
@@ -120,10 +121,10 @@ that turns text into numbers, and a pipeline that feeds those numbers to a model
 
 - ✅ Virtual environment, dependencies, importable package
 - ✅ Benchmark: find where this Mac runs out of memory
-- ⬜ Write byte-pair encoding from scratch, build a 16,384-word vocabulary
-- ⬜ Fast bulk encoder using that same vocabulary (pure Python is too slow for 8.7 GB)
-- ⬜ Download FineWeb-Edu, convert to numbers, save in chunks
-- ⬜ A loader that reads those chunks fast enough to keep a GPU busy
+- ✅ Write byte-pair encoding from scratch, build a 16,384-word vocabulary (4.34 bytes/token on held-out text)
+- ✅ Fast bulk encoder using that same vocabulary (pure Python is too slow for 8.7 GB)
+- ◐ Download FineWeb-Edu, convert to numbers, save in chunks (code written and tested; runs on Daytona)
+- ✅ A loader that reads those chunks fast enough to keep a GPU busy
 
 **Done when** a sentence can be turned into numbers and back again exactly, and
 8.7 GB of prepared text sits on disk.
@@ -133,9 +134,9 @@ that turns text into numbers, and a pipeline that feeds those numbers to a model
 Write the model and training loop once, at full generality. Prove they work with a
 tiny configuration before spending GPU-hours on the real one.
 
-- ⬜ Write the model
+- ✅ Write the model (218,139,648 parameters, checked by test)
 - ⬜ Write the training loop
-- ⬜ Make it memorise a single batch — the test that catches a broken loop in a minute
+- ✅ Make it memorise a single batch — the test that catches a broken loop in a minute
 - ⬜ Save and restore progress
 - ⬜ Short smoke-test run on Daytona, watching the wrongness score fall
 - ⬜ Generate text and read what it wrote
