@@ -33,3 +33,5 @@ NANO = Config(width=384, context=512, layers=6, heads=6)
 
 # The real target: 218,139,648 parameters.
 HUNCH_218M = Config()
+
+PRESETS = {"tiny": TINY, "nano": NANO, "218m": HUNCH_218M}

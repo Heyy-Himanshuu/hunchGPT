@@ -130,6 +130,16 @@ class GPT(nn.Module):
         loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.reshape(-1))
         return logits, loss
 
+    @classmethod
+    def from_checkpoint(cls, path, device="cpu") -> "GPT":
+        """Load a model saved by hunch.train.train (optimizer state is ignored)."""
+        from hunch.model.config import PRESETS
+        state = torch.load(path, map_location=device, weights_only=False)
+        model = cls(PRESETS[state["config"]["model"]]).to(device)
+        model.load_state_dict(state["model"])
+        model.step = state["step"]
+        return model.eval()
+
     def num_params(self) -> int:
         return sum(p.numel() for p in self.parameters())
 

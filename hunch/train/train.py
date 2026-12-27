@@ -27,12 +27,12 @@ from pathlib import Path
 import torch
 
 from hunch.data.loader import TokenLoader
-from hunch.model.config import HUNCH_218M, NANO, TINY
+from hunch.model.config import PRESETS
 from hunch.model.gpt import GPT
 from hunch.train.muon import Muon
 from hunch.train.schedule import wsd
 
-MODELS = {"tiny": TINY, "nano": NANO, "218m": HUNCH_218M}
+MODELS = PRESETS
 
 
 @dataclass
