@@ -27,3 +27,5 @@ __pycache__/
 
 # Third-party source material — kept locally for study, not republished
 reference/*.txt
+data_sample.txt
+temp.md

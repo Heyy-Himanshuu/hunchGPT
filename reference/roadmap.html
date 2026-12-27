@@ -1,0 +1,520 @@
+<title>hunchGPT From Zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#f4f6f9; --surface:#ffffff; --surface-2:#eaeef4;
+  --ink:#151821; --ink-mid:#454f61; --ink-soft:#6b7688;
+  --rule:#dde2ea; --rule-strong:#c3cbd8;
+  --local:#1c5aa8; --rented:#a4680f; --warn:#a3372c;
+  --local-wash:#e6edf7; --rented-wash:#f7efdf; --warn-wash:#f7e8e5;
+  --display:"Familjen Grotesk",system-ui,sans-serif;
+  --body:"Newsreader",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#101319; --surface:#171b23; --surface-2:#1f242e;
+    --ink:#e9ecf3; --ink-mid:#b0b9c8; --ink-soft:#8b95a6;
+    --rule:#282f3b; --rule-strong:#3a4351;
+    --local:#4a90d8; --rented:#d9a34f; --warn:#d97060;
+    --local-wash:#18222f; --rented-wash:#2a2316; --warn-wash:#2e1c1a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#101319; --surface:#171b23; --surface-2:#1f242e;
+  --ink:#e9ecf3; --ink-mid:#b0b9c8; --ink-soft:#8b95a6;
+  --rule:#282f3b; --rule-strong:#3a4351;
+  --local:#4a90d8; --rented:#d9a34f; --warn:#d97060;
+  --local-wash:#18222f; --rented-wash:#2a2316; --warn-wash:#2e1c1a;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);
+  font-size:17px;line-height:1.6;margin:0;padding-inline:20px;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding-block:0 84px}
+h1,h2,h3,h4,.eyebrow,.chip,.rung,th{font-family:var(--display)}
+h1{font-size:clamp(2rem,5vw,2.9rem);line-height:1.05;font-weight:700;
+  letter-spacing:-.025em;margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(1.3rem,2.6vw,1.65rem);font-weight:600;letter-spacing:-.016em;
+  margin:0 0 14px;text-wrap:balance;line-height:1.18}
+h3{font-size:1.1rem;font-weight:600;margin:0;letter-spacing:-.008em}
+h4{font-size:.8rem;font-weight:600;margin:24px 0 9px;color:var(--ink);
+  letter-spacing:.03em;text-transform:uppercase;font-family:var(--mono)}
+p{margin:0 0 14px;max-width:66ch}
+code{font-family:var(--mono);font-size:.85em;background:var(--surface-2);
+  padding:1px 5px;border-radius:3px}
+.eyebrow{font-family:var(--mono);font-size:.7rem;font-weight:500;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft)}
+header{padding-block:56px 30px}
+.lede{font-size:1.15rem;color:var(--ink-mid);max-width:63ch}
+.lede strong{color:var(--ink);font-weight:600}
+section{padding-block:38px;border-top:1px solid var(--rule)}
+figure{margin:24px 0 6px}
+figure svg{display:block;width:100%;max-width:100%;height:auto}
+figcaption{font-family:var(--mono);font-size:.73rem;color:var(--ink-soft);
+  line-height:1.6;margin-top:12px;max-width:76ch}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:6px 0}
+caption{text-align:left;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-soft);padding-bottom:9px}
+th{text-align:left;font-weight:600;font-size:.72rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);padding:0 14px 7px 0;
+  border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+td{padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top;
+  color:var(--ink-mid)}
+td:first-child{color:var(--ink)}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;
+  color:var(--ink);white-space:nowrap}
+tr.pick td{background:var(--local-wash)}
+tr.pick td:first-child{font-weight:600;color:var(--ink)}
+
+/* stage cards */
+.stage{border:1px solid var(--rule);border-radius:5px;background:var(--surface);
+  padding:20px 22px;margin-bottom:14px}
+.shead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:5px}
+.rung{font-family:var(--mono);font-size:1.45rem;font-weight:600;color:var(--ink-soft);
+  letter-spacing:-.02em;line-height:1}
+.chip{font-family:var(--mono);font-size:.66rem;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 8px;border-radius:3px;white-space:nowrap}
+.chip.local{background:var(--local-wash);color:var(--local)}
+.chip.rented{background:var(--rented-wash);color:var(--rented)}
+.chip.done{background:var(--surface-2);color:var(--ink-soft)}
+.chip.now{background:var(--local);color:#fff}
+.stage>p{font-size:.96rem;margin:0 0 12px}
+ol.steps{margin:0 0 4px;padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:auto 1fr;
+  gap:12px;align-items:baseline;font-size:.93rem;color:var(--ink-mid);
+  padding:5px 0}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-size:.7rem;
+  color:var(--ink-soft);min-width:14px}
+ol.steps li.ok::before{content:"✓";color:var(--local)}
+ol.steps li.ok{color:var(--ink-soft)}
+.teach{font-size:.92rem;color:var(--ink-mid);border-left:2px solid var(--rule-strong);
+  padding-left:14px;margin-top:14px;max-width:64ch}
+.teach b{font-family:var(--mono);font-size:.66rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:3px;
+  font-weight:500}
+.done-when{font-size:.92rem;color:var(--ink);background:var(--surface-2);
+  border-radius:4px;padding:11px 14px;margin-top:13px;max-width:66ch}
+.done-when b{font-family:var(--mono);font-size:.66rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:3px;
+  font-weight:500}
+.cost{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);margin-top:11px}
+ul.plain{margin:0 0 14px;padding-left:0;list-style:none;display:grid;gap:9px}
+ul.plain li{display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:baseline;
+  font-size:.94rem;color:var(--ink-mid)}
+ul.plain li i{font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;
+  font-style:normal;padding:3px 7px;border-radius:3px;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-soft)}
+.note{border-left:2px solid var(--warn);padding:2px 0 2px 18px;margin:20px 0;
+  font-size:1rem;color:var(--ink);max-width:62ch}
+footer{padding-block:28px 0;border-top:1px solid var(--rule);font-family:var(--mono);
+  font-size:.74rem;color:var(--ink-soft);line-height:1.7}
+@media (max-width:640px){body{font-size:16px}.stage{padding:16px 15px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">hunchGPT &middot; the path</p>
+  <h1>hunchGPT From Zero</h1>
+  <p class="lede">Building a 218-million-parameter language model from nothing, as a
+  way to learn how the whole stack works. <strong>The model is not the point.</strong>
+  Seven stages, each one producing something that runs, and each one teaching a piece
+  of infrastructure you cannot learn by reading about it.</p>
+</header>
+
+<section>
+  <h2>What we are actually building</h2>
+  <p>A program that reads some text and guesses what comes next. That is the entire
+  thing. Everything else is scale.</p>
+  <p>Give it <code>The capital of France is</code> and it does not output a word. It
+  outputs a score for every word it knows:</p>
+  <div class="scroll">
+  <table>
+    <tbody>
+      <tr><td>Paris</td><td class="num">92%</td></tr>
+      <tr><td>a</td><td class="num">3%</td></tr>
+      <tr><td>located</td><td class="num">2%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Pick one. Add it to the end. Feed the whole thing back in. Guess again. Repeat a
+  few hundred times and you have a paragraph. That loop is all ChatGPT does. There is
+  no reasoning module and no lookup table, just next-word guessing, run fast.</p>
+
+  <h4>Three words that carry everything</h4>
+  <ul class="plain">
+    <li><i>parameter</i><span>One adjustable number inside the model. Think of a dial.
+      Ours has 218 million of them. Training turns the dials; nobody sets them by
+      hand.</span></li>
+    <li><i>token</i><span>A chunk of text from a fixed list, about three quarters of a
+      word. <code>unbelievable</code> becomes <code>un</code> + <code>believ</code> +
+      <code>able</code>. The model sees only these chunks, never letters, which is why
+      it cannot spell.</span></li>
+    <li><i>training</i><span>Take real text, hide the next token, let the model guess,
+      compare against the truth, then nudge all 218 million dials slightly toward
+      having been right. Do this about four billion times.</span></li>
+  </ul>
+  <p>Nothing is programmed in. Everything the model knows comes from running that loop
+  over real text, billions of times.</p>
+</section>
+
+<section>
+  <h2>The model: hunch-218m</h2>
+  <p>A decoder-only transformer. Modern where it matters, conventional everywhere
+  being clever would only add risk.</p>
+
+  <div class="scroll">
+  <table>
+    <caption>Shape</caption>
+    <tbody>
+      <tr><td>Layers</td><td class="num">16</td><td>stacked identical blocks</td></tr>
+      <tr><td>Width</td><td class="num">1024</td><td>numbers used to represent each token</td></tr>
+      <tr><td>Attention heads</td><td class="num">16</td><td>head dimension 64</td></tr>
+      <tr><td>Context</td><td class="num">1024 tokens</td><td>roughly 750 words it can see at once</td></tr>
+      <tr><td>Vocabulary</td><td class="num">16,384</td><td>our own BPE, trained on our own text</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Where the 218 million parameters sit</h4>
+<pre style="background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:.79rem;line-height:1.75;color:var(--ink-mid);margin:8px 0">  16 layers × 12 × 1024²        201,326,592     92.3%
+  token embedding 16,384×1024    16,777,216      7.7%
+  normalisation parameters           35,840      0.0%
+                                ───────────────
+                                  218,139,648</pre>
+
+  <p>At 16 bytes per parameter for weights, gradients and the optimizer's two running
+  averages, that is <strong>3.49 GB</strong> of optimizer state before a single piece
+  of text is loaded.</p>
+
+  <h4>Why 4.36 billion tokens and not some other number</h4>
+  <p>It is not a free choice. A 2022 result called Chinchilla found that for a fixed
+  compute budget you should grow the model and the training data together, landing
+  near <strong>20 tokens per parameter</strong>. So:</p>
+  <p style="font-family:var(--mono);font-size:.95rem;color:var(--ink)">218,139,648 × 20 = 4,362,792,960 tokens &nbsp;&middot;&nbsp; 8.7 GB on disk</p>
+  <p>Change the parameter count and the token count moves with it. That coupling is
+  why models get expensive so fast: doubling the parameters also doubles the data, so
+  the cost of training goes up roughly four times.</p>
+</section>
+
+<section>
+  <h2>Two models, not four</h2>
+  <p>An earlier version of this plan had four rungs. Two of them were there to spread
+  financial risk, and once cost stopped being the constraint they stopped earning
+  their place. What survives is the distinction that money cannot buy away.</p>
+
+  <div class="scroll">
+  <table>
+    <caption>The two rungs</caption>
+    <thead><tr>
+      <th>Rung</th><th class="num">Layers × width</th><th class="num">Params</th>
+      <th class="num">Tokens</th><th class="num">Per run</th><th>Its job</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>nano</td><td class="num">6 × 384</td><td class="num">16.9M</td><td class="num">0.34B</td><td class="num">~15 min</td><td>the laboratory: build, break, fix, measure</td></tr>
+      <tr class="pick"><td>hunch-218m</td><td class="num">16 × 1024</td><td class="num">218.1M</td><td class="num">4.36B</td><td class="num">15&ndash;37 hrs</td><td>the model</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Why nano exists, when you could just train the big one</h4>
+  <p>Not to save money. To save <strong>turns around the loop</strong>. A nano run
+  finishes in about fifteen minutes; the main run takes fifteen to thirty-seven hours.
+  That is roughly a hundred times more experiments per day, and you will need them.
+  Writing a training stack means hitting a tokenizer that does not round-trip, a
+  causal mask that lets the model see the future, a loader that silently repeats one
+  shard, a checkpoint that restores weights but forgets optimizer momentum.</p>
+  <p>Every one of those bugs produces a loss curve that goes <em>down</em>. Several
+  produce a curve that looks better than a correct run. You cannot catch them by
+  watching loss. You catch them with a model small enough to check against something
+  you already know, and one test in particular: <strong>can it memorise a single batch
+  to near-zero loss?</strong> If not, the bug is in your loop rather than your data or
+  your hyperparameters. That takes seconds at 16.9M.</p>
+
+  <h4>What replaces the rehearsal run</h4>
+  <p>Earlier drafts had a middle-sized run to de-risk the big one. The thing that makes
+  it unnecessary is simple: <strong>a long run is killable.</strong> You do not have to
+  let a broken run finish. Check it hard in the first hour instead.</p>
+
+  <figure class="scroll">
+    <svg viewBox="0 0 920 330" role="img" aria-label="A timeline of the main training run with three verification gates in the first hour. At ten minutes, generate text from a checkpoint and confirm it is English-shaped. At forty-five minutes, kill the process and resume it, checking the loss curve has no seam. At one hour, confirm throughput matches the benchmark prediction. After those gates the run continues uninterrupted for fifteen to thirty-seven hours. If any gate fails you have lost an hour rather than a day and a half.">
+      <defs>
+        <marker id="g-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+                markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <!-- the run -->
+      <line x1="70" y1="170" x2="592" y2="170" stroke="var(--rented)" stroke-width="2.5"/>
+      <line x1="648" y1="170" x2="842" y2="170" stroke="var(--rented)" stroke-width="2.5"
+            marker-end="url(#g-ar)"/>
+      <!-- axis break -->
+      <g stroke="var(--ground)" stroke-width="9">
+        <line x1="600" y1="182" x2="616" y2="158"/><line x1="624" y1="182" x2="640" y2="158"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4" opacity=".55">
+        <line x1="600" y1="182" x2="616" y2="158"/><line x1="624" y1="182" x2="640" y2="158"/>
+      </g>
+
+      <text x="70" y="150" font-family="IBM Plex Mono, monospace" font-size="11"
+            fill="var(--rented)">launch</text>
+
+      <!-- gates -->
+      <g>
+        <circle cx="170" cy="170" r="7" fill="var(--surface)" stroke="var(--local)" stroke-width="2.5"/>
+        <circle cx="330" cy="170" r="7" fill="var(--surface)" stroke="var(--local)" stroke-width="2.5"/>
+        <circle cx="490" cy="170" r="7" fill="var(--surface)" stroke="var(--local)" stroke-width="2.5"/>
+      </g>
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle"
+         fill="var(--local)" font-weight="500">
+        <text x="170" y="146">10 min</text>
+        <text x="330" y="146">45 min</text>
+        <text x="490" y="146">1 hr</text>
+      </g>
+      <g font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle"
+         fill="var(--ink-mid)">
+        <text x="170" y="200">generate text</text>
+        <text x="170" y="216">is it English-shaped?</text>
+        <text x="330" y="200">kill it, resume it</text>
+        <text x="330" y="216">any seam in the loss?</text>
+        <text x="490" y="200">check throughput</text>
+        <text x="490" y="216">matches the benchmark?</text>
+      </g>
+
+      <!-- tail -->
+      <text x="745" y="150" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+            font-size="11" fill="var(--rented)">15&ndash;37 hrs, uninterrupted</text>
+      <text x="745" y="203" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+            font-size="11" fill="var(--ink-soft)">watch loss and gradient norm</text>
+
+      <!-- verdict -->
+      <rect x="70" y="252" width="772" height="46" rx="4" fill="var(--local-wash)"
+            stroke="var(--local)" stroke-width="1"/>
+      <text x="456" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+            font-size="12.5" fill="var(--local)">
+        any gate fails &rarr; kill it. You have lost an hour, not a day and a half.
+      </text>
+    </svg>
+    <figcaption>Three checks, about twenty minutes of attention, inside the first hour
+    of a run that lasts one to two days. This buys most of what a separate rehearsal
+    run would have bought, without a second training job.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Where things run, and why</h2>
+  <p>Two machines, doing different jobs.</p>
+
+  <h4>The Mac, for everything you iterate on</h4>
+  <p>Stages 0 and 1, plus all debugging. No queue, no session limit, no network hop.
+  When you are changing one line and rerunning, instant feedback beats raw speed.
+  Measured on it: <strong>7 TFLOPS</strong> achieved in real training, against a peak
+  of 25.3 in bf16.</p>
+
+  <h4>A rented GPU, for anything long or repeated</h4>
+  <p>The ablations in Stage 2 are the surprise. Twenty short runs at 1.6 hours each is
+  32 hours on the Mac, done one at a time. Rented, they run in parallel and finish in
+  under an hour for about $11. That does not just save time, it improves the result:
+  you can afford five seeds per question instead of three, which is the difference
+  between knowing and guessing.</p>
+
+  <div class="note">Everything measured in Stage 0 is specific to the Mac. The 19.1 GB
+  Metal limit, micro-batch 8, accumulation 32: none of it transfers to a rented card
+  with 80 GB. The method transfers, the numbers do not, so the benchmark gets re-run
+  on whatever hardware you actually train on.</div>
+
+  <p>One consequence to design for from the first line of code: the Mac uses Apple's
+  MPS backend and rented cards use CUDA. Anything that hardcodes a device becomes a
+  rewrite at the exact moment you least want one.</p>
+</section>
+
+<section>
+  <h2>The seven stages</h2>
+
+  <div class="stage">
+    <div class="shead"><span class="rung">00</span><h3>Foundations</h3>
+      <span class="chip local">local</span><span class="chip done">half done</span></div>
+    <p>Get the machine ready, then build the two things everything else depends on:
+    something that turns text into numbers, and a pipeline that feeds those numbers to
+    a model fast enough to keep a GPU busy.</p>
+    <ol class="steps">
+      <li class="ok">Environment: virtual environment, dependencies, importable package</li>
+      <li class="ok">Benchmark the machine: find where memory runs out and speed collapses</li>
+      <li>Write byte-pair encoding from scratch and train a 16,384-token vocabulary</li>
+      <li>Stream FineWeb-Edu, tokenize it, save as sharded <code>uint16</code> files</li>
+      <li>Build a loader that memory-maps those shards instead of reading them</li>
+    </ol>
+    <div class="teach"><b>what this teaches</b>How text becomes numbers, and why
+    vocabulary size is a memory decision rather than a linguistic one. How to work with
+    a dataset far larger than RAM. Why a reproducible environment is infrastructure and
+    not bureaucracy.</div>
+    <div class="done-when"><b>done when</b>You can encode a sentence, decode it back
+    exactly, and <code>data/</code> holds 8.7 GB of shards you can memory-map and read
+    a random batch from in milliseconds.</div>
+    <p class="cost">free &middot; a few evenings</p>
+  </div>
+
+  <div class="stage">
+    <div class="shead"><span class="rung">01</span><h3>Nano, your first working model</h3>
+      <span class="chip local">local</span><span class="chip now">next</span></div>
+    <p>16.9M parameters on simple children's stories. Small enough that a full run
+    finishes before you lose interest, real enough that it genuinely writes English.
+    The point is not the model. The point is that every piece of machinery works.</p>
+    <ol class="steps">
+      <li>Write the model: embedding, attention, MLP, output head</li>
+      <li>Write the training loop: forward, loss, backward, update</li>
+      <li>Overfit a single batch to near-zero loss, the test that catches a broken loop in a minute</li>
+      <li>Save and restore a checkpoint, and prove the restore is exact</li>
+      <li>Full run on TinyStories, watching the loss curve</li>
+      <li>Generate text and read what it wrote</li>
+    </ol>
+    <div class="teach"><b>what this teaches</b>Every component of a transformer, built
+    rather than imported. What a loss curve is telling you. The smoke tests that fail
+    in sixty seconds instead of six hours, which is the single highest-leverage habit
+    in this entire project.</div>
+    <div class="done-when"><b>done when</b>It writes a coherent short story. Simple,
+    repetitive, clearly a small model, but grammatical English that it was never
+    shown.</div>
+    <p class="cost">free &middot; 1.6 hrs per run, expect several</p>
+  </div>
+
+  <div class="stage">
+    <div class="shead"><span class="rung">02</span><h3>Nano again, settling the architecture</h3>
+      <span class="chip local">local</span><span class="chip rented">rented</span></div>
+    <p>Same 16.9M model, different job. Replace the textbook components with the modern
+    ones, then prove each change earns its place by measuring it rather than believing
+    the paper. Still fifteen minutes a run, so you can afford to be thorough.</p>
+    <ol class="steps">
+      <li>Swap in RoPE, RMSNorm, QK-norm and ReLU&sup2;, one at a time</li>
+      <li>Build the KV cache, and prove generation matches the training-time forward pass</li>
+      <li>Port the code to CUDA and re-run the memory benchmark on the rented card</li>
+      <li>Ablate four questions, five seeds each: ReLU&sup2; vs SwiGLU, tied vs untied embeddings, GQA vs MHA, Muon vs AdamW</li>
+      <li>Read the results honestly, including when the answer is "no difference"</li>
+    </ol>
+    <div class="teach"><b>what this teaches</b>What each architecture component
+    actually does. How to run an experiment that isolates one variable. That
+    seed-to-seed noise is as large as the effects you are chasing, so a single run
+    proves nothing. How to write code that runs on two different accelerators.</div>
+    <div class="done-when"><b>done when</b>Every design choice in the final config is
+    backed by a number with a spread next to it, not a preference.</div>
+    <p class="cost">~$11 if run in parallel on a rented card &middot; about a week part-time</p>
+  </div>
+
+  <div class="stage">
+    <div class="shead"><span class="rung">03</span><h3>hunch-218m, the main run</h3>
+      <span class="chip rented">rented</span></div>
+    <p>The real one. 218 million parameters over 4.36 billion tokens. By now nothing
+    in the code is new, which is the only reason this is a reasonable thing to
+    attempt.</p>
+    <ol class="steps">
+      <li>Final configuration, reviewed against every ablation result</li>
+      <li>Launch, and log loss and gradient norm every step</li>
+      <li>Watch for loss spikes and judge them: some recover by themselves, some never do</li>
+      <li>Evaluate against GPT-2 124M and GPT-2 medium at 355M</li>
+    </ol>
+    <div class="teach"><b>what this teaches</b>What it feels like to run a job you
+    cannot casually restart. Reading gradient norm as an early warning, since it moves
+    before the loss does. The judgment call on when to let a run recover and when to
+    roll back to a checkpoint.</div>
+    <div class="done-when"><b>done when</b>A base model exists that beats GPT-2 124M
+    on HellaSwag. Given 218M parameters against its 124M, and far better filtered data,
+    this should be comfortable rather than heroic.</div>
+    <p class="cost">$35&ndash;83 per attempt &middot; 15&ndash;37 hrs &middot; budget for two</p>
+  </div>
+
+  <div class="stage">
+    <div class="shead"><span class="rung">04</span><h3>Post-training, text continuer to assistant</h3>
+      <span class="chip rented">rented</span></div>
+    <p>What comes out of Stage 4 does not answer questions. It continues text. Ask it
+    something and it may well invent five more questions, because that is what a web
+    page looks like. This stage fixes that.</p>
+    <ol class="steps">
+      <li>Define a chat template with special tokens marking who is speaking</li>
+      <li>Mask the loss so the model is scored only on the assistant's words</li>
+      <li>Fine-tune on SmolTalk, a conversation set built for small models</li>
+      <li>Train a LoRA variant, megabytes instead of a full copy of the weights</li>
+    </ol>
+    <div class="teach"><b>what this teaches</b>The most surprising fact in the whole
+    pipeline: this stage is <em>algorithmically identical</em> to pretraining. Same
+    loss, same optimizer, same loop. Only the dataset changes. Swapping web text for
+    conversations is the entire difference between a text generator and an
+    assistant.</div>
+    <div class="done-when"><b>done when</b>You ask it a question and it answers,
+    instead of continuing your sentence.</div>
+    <p class="cost">~$5 &middot; a few hours</p>
+  </div>
+
+  <div class="stage">
+    <div class="shead"><span class="rung">05</span><h3>Inference and making it small</h3>
+      <span class="chip local">local</span></div>
+    <p>Training is over. Now make the thing fast and small enough that an ordinary
+    computer with no graphics card can run it.</p>
+    <ol class="steps">
+      <li>Sampling: temperature and top-p, and what each actually changes</li>
+      <li>Reuse the KV cache across conversation turns</li>
+      <li>Quantize to 8-bit and 4-bit, and measure what accuracy that costs</li>
+      <li>Export to GGUF so it runs in LM Studio or Ollama with no Python at all</li>
+    </ol>
+    <div class="teach"><b>what this teaches</b>The trade between latency and
+    throughput. What quantization really costs, measured rather than assumed. How to
+    serve a model on hardware with no GPU, which is where most inference actually
+    happens.</div>
+    <div class="done-when"><b>done when</b>It runs on CPU fast enough to hold a
+    conversation without you waiting on it.</div>
+    <p class="cost">free &middot; a few days</p>
+  </div>
+
+  <div class="stage">
+    <div class="shead"><span class="rung">06</span><h3>Ship it</h3>
+      <span class="chip local">local</span></div>
+    <p>Publish so that two lines of code load your model. This is the stage most
+    hobby projects skip, and it is the one that makes the work real.</p>
+    <ol class="steps">
+      <li>Export into a standard architecture format so stock libraries load it</li>
+      <li>Write a model card with real evaluation numbers and honest limitations</li>
+      <li>Upload weights as safetensors, plus the tokenizer</li>
+      <li>Put a chat demo on a free CPU-tier Space</li>
+    </ol>
+    <div class="teach"><b>what this teaches</b>Distribution. Why model cards are
+    engineering documents and the limitations section is the part that earns trust. Why
+    safetensors replaced the old format, which could execute code when opened.</div>
+    <div class="done-when"><b>done when</b>A stranger runs
+    <code>from_pretrained("hunch-218m")</code> and it works, with no special flags and
+    no trust in you required.</div>
+    <p class="cost">free &middot; public repos and CPU Spaces</p>
+  </div>
+</section>
+
+<section>
+  <h2>What you will have at the end</h2>
+  <p>A model that writes fluent English and follows simple instructions. It will not
+  reason reliably, do arithmetic, or be factually trustworthy. At 218M parameters
+  those are capacity limits, not tuning problems, and no amount of care in the
+  training loop fixes them.</p>
+  <p>What you will also have, which is the actual deliverable: a tokenizer you wrote,
+  a data pipeline you built, a transformer you implemented, a training loop that
+  survives being killed, an evaluation harness, a quantized build, and a published
+  model with a card. Every layer, understood from the inside.</p>
+  <p>Total spend, including a failed run you throw away: <strong>roughly $120 to
+  $250</strong>. Everything else is free.</p>
+</section>
+
+<footer>
+  This supersedes the earlier 97.5M plan. Machine measurements come from
+  bench/find_cliff.py on M5 Pro / 24 GB / torch 2.14, 5 September 2026. Rented-GPU
+  times are projected from those and should be re-measured on the card you actually
+  rent.<br>
+  Companion documents: the pipeline explainer for how these models work at all, the
+  glossary for every term used here, the build plan for the measured detail behind
+  each number.
+</footer>
+
+</div>
