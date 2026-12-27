@@ -92,13 +92,15 @@ def sync(sid, rdir, ldir, every_min, keep):
                               f"pgrep -f hunch.train.train >/dev/null && echo RUNNING || echo DONE")
             lines = out.split()
             newest, running = (lines[0] if len(lines) > 1 else None), lines[-1] == "RUNNING"
-            pull(sid, f"{rdir}/log.jsonl", os.path.join(ldir, "log.jsonl"))
-            if newest:
+            if newest:                              # checkpoint first: it matters most
                 local = os.path.join(ldir, os.path.basename(newest))
                 if not os.path.exists(local):
-                    pull(sid, newest, local)
+                    pull(sid, newest, local)        # written atomically, so it is stable
                     for old in sorted(glob.glob(os.path.join(ldir, "ckpt_*.pt")))[:-keep]:
                         os.remove(old)
+            # the log grows while we read it: snapshot it on the box first
+            run(sid, f"cp {rdir}/log.jsonl /tmp/hunch_log_snapshot.jsonl")
+            pull(sid, "/tmp/hunch_log_snapshot.jsonl", os.path.join(ldir, "log.jsonl"))
             print(time.strftime("%H:%M"), "training", "running" if running else "finished",
                   "| newest", os.path.basename(newest or "-"), flush=True)
             if not running:
