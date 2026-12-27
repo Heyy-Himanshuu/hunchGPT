@@ -44,7 +44,7 @@ I have no machine-learning background. The plan assumes that, all the way throug
 | ✅ Concepts 9–19 overviewed | brief overview only (27 Dec 2026); details learned while building |
 | ✅ Tokenizer | 16,384-token BPE vocabulary, written from scratch |
 | ◐ Data pipeline | code done and tested; the bulk run happens on Daytona |
-| ◐ Model | written and tested; training loop next |
+| ✅ Model + training loop | written, tested, smoke-run on the Mac |
 
 ---
 
@@ -135,9 +135,9 @@ Write the model and training loop once, at full generality. Prove they work with
 tiny configuration before spending GPU-hours on the real one.
 
 - ✅ Write the model (218,139,648 parameters, checked by test)
-- ⬜ Write the training loop
+- ✅ Write the training loop (Muon + AdamW, WSD schedule, bf16, grad accumulation)
 - ✅ Make it memorise a single batch — the test that catches a broken loop in a minute
-- ⬜ Save and restore progress
+- ✅ Save and restore progress (Ctrl-C saves; resume is bit-exact, checked by test)
 - ⬜ Short smoke-test run on Daytona, watching the wrongness score fall
 - ⬜ Generate text and read what it wrote
 - ⬜ Benchmark speed on Daytona, to predict the main run's length

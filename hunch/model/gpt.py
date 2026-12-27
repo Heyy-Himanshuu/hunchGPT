@@ -41,14 +41,21 @@ def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.T
 
 # ----------------------------------------------------------------------------- layers
 
+class RMSNorm(nn.RMSNorm):
+    """nn.RMSNorm, but its weight follows the input's dtype, so under bf16 autocast
+    PyTorch can use its fused kernel instead of a slower mixed-dtype path."""
+    def forward(self, x):
+        return F.rms_norm(x, self.normalized_shape, self.weight.to(x.dtype), self.eps)
+
+
 class Attention(nn.Module):
     def __init__(self, cfg: Config):
         super().__init__()
         self.heads, self.head_dim = cfg.heads, cfg.head_dim
         self.qkv = nn.Linear(cfg.width, 3 * cfg.width, bias=False)    # fused Q, K, V
         self.proj = nn.Linear(cfg.width, cfg.width, bias=False)
-        self.q_norm = nn.RMSNorm(cfg.head_dim)                          # QK-norm
-        self.k_norm = nn.RMSNorm(cfg.head_dim)
+        self.q_norm = RMSNorm(cfg.head_dim)                          # QK-norm
+        self.k_norm = RMSNorm(cfg.head_dim)
         self.proj.is_output_proj = True                                 # zero-init
 
     def forward(self, x, cos, sin):
@@ -74,8 +81,8 @@ class MLP(nn.Module):
 class Block(nn.Module):
     def __init__(self, cfg: Config):
         super().__init__()
-        self.norm1, self.attn = nn.RMSNorm(cfg.width), Attention(cfg)
-        self.norm2, self.mlp = nn.RMSNorm(cfg.width), MLP(cfg)
+        self.norm1, self.attn = RMSNorm(cfg.width), Attention(cfg)
+        self.norm2, self.mlp = RMSNorm(cfg.width), MLP(cfg)
 
     def forward(self, x, cos, sin):
         x = x + self.attn(self.norm1(x), cos, sin)
@@ -91,7 +98,7 @@ class GPT(nn.Module):
         self.cfg = cfg
         self.embed = nn.Embedding(cfg.vocab_size, cfg.width)
         self.blocks = nn.ModuleList(Block(cfg) for _ in range(cfg.layers))
-        self.norm = nn.RMSNorm(cfg.width)
+        self.norm = RMSNorm(cfg.width)
         # The output layer reuses the embedding table (weight tying): no extra dials.
         cos, sin = rope_tables(cfg)
         self.register_buffer("cos", cos, persistent=False)

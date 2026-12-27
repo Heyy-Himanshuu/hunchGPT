@@ -25,6 +25,11 @@ from hunch.tokenizer.bpe import Tokenizer
 
 
 def doc_stream(name: str, subset: str):
+    if name.endswith(".txt"):                       # a local file: one doc per paragraph
+        for doc in Path(name).read_text().split("\n\n"):
+            if doc.strip():
+                yield doc
+        return
     from datasets import load_dataset
     for row in load_dataset(name, name=subset, split="train", streaming=True):
         yield row["text"]
@@ -44,7 +49,7 @@ def batched(it, n):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--tokenizer", default="tokenizer/hunch16k.json")
-    p.add_argument("--dataset", default="HuggingFaceFW/fineweb-edu")
+    p.add_argument("--dataset", default="HuggingFaceFW/fineweb-edu", help="or a local .txt file")
     p.add_argument("--subset", default="sample-10BT")
     p.add_argument("--tokens", type=int, default=4_400_000_000, help="training tokens")
     p.add_argument("--val-tokens", type=int, default=20_000_000)
