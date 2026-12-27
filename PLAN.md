@@ -98,7 +98,20 @@ We do not learn all of these before writing code. We learn one, then use it.
 
 ## 4. The build
 
-Seven stages. Two models: a tiny one to learn and debug on, and the real one.
+**Revised 27 December 2026: compressed plan.** Go straight to hunch-218m on a
+Daytona GPU box (1× RTX PRO 6000 Blackwell, 96 GB). Stage 1 shrinks to a short
+smoke test on that box. Stage 2's experiments are skipped: the README's choices
+are used as they stand. DPO is added to Stage 4.
+
+| | Stage | Where |
+|---|---|---|
+| 0 | tokenizer + data | Mac, then Daytona for the bulk encoding |
+| 1 | model + training loop, smoke-tested at tiny size | Mac, then Daytona |
+| 2 | ~~design experiments~~ (skipped) | — |
+| 3 | hunch-218m pretraining | Daytona |
+| 4 | SFT, LoRA, DPO | Daytona |
+| 5 | quantize, GGUF | Mac |
+| 6 | publish, rewrite README around results | — |
 
 ### Stage 0 — Foundations · on the Mac · in progress
 
@@ -108,27 +121,30 @@ that turns text into numbers, and a pipeline that feeds those numbers to a model
 - ✅ Virtual environment, dependencies, importable package
 - ✅ Benchmark: find where this Mac runs out of memory
 - ⬜ Write byte-pair encoding from scratch, build a 16,384-word vocabulary
+- ⬜ Fast bulk encoder using that same vocabulary (pure Python is too slow for 8.7 GB)
 - ⬜ Download FineWeb-Edu, convert to numbers, save in chunks
 - ⬜ A loader that reads those chunks fast enough to keep a GPU busy
 
 **Done when** a sentence can be turned into numbers and back again exactly, and
 8.7 GB of prepared text sits on disk.
 
-### Stage 1 — nano, the first working model · on the Mac
+### Stage 1 — the model and training loop · Mac, smoke test on Daytona
 
-16.9 million dials, trained on simple children's stories. About fifteen minutes a
-run. Small enough to experiment freely, real enough to write actual English.
+Write the model and training loop once, at full generality. Prove they work with a
+tiny configuration before spending GPU-hours on the real one.
 
 - ⬜ Write the model
 - ⬜ Write the training loop
 - ⬜ Make it memorise a single batch — the test that catches a broken loop in a minute
 - ⬜ Save and restore progress
-- ⬜ Full run, watching the wrongness score fall
+- ⬜ Short smoke-test run on Daytona, watching the wrongness score fall
 - ⬜ Generate text and read what it wrote
+- ⬜ Benchmark speed on Daytona, to predict the main run's length
 
-**Done when** it writes a coherent short story it was never shown.
+**Done when** a tiny model's loss falls, kill-and-resume continues smoothly, and the
+speed of the 218M configuration is measured.
 
-### Stage 2 — nano again, settling the design · Mac + rented GPU
+### Stage 2 — ~~settling the design~~ · skipped (27 Dec 2026)
 
 Same small model, different job. Swap the textbook parts for modern ones, and prove
 each change helps by measuring rather than trusting a paper.
@@ -145,7 +161,7 @@ each change helps by measuring rather than trusting a paper.
 218 million dials over 4.36 billion words. 15 to 37 hours. By now nothing in the
 code is new.
 
-- ⬜ Final settings, checked against every measurement from Stage 2
+- ⬜ Final settings, from the README's design choices
 - ⬜ Launch, and check it hard in the first hour (see below)
 - ⬜ Watch for trouble and judge whether to let it recover or restart
 - ⬜ Compare against GPT-2, a well-known model of similar size
@@ -170,6 +186,7 @@ looks like.
 - ⬜ Score it only on its own replies, not on the question
 - ⬜ Train on a set of conversations
 - ⬜ Train a small add-on version, megabytes instead of a full copy
+- ⬜ DPO: prefer good answers over bad ones, from preference pairs
 
 **Done when** it answers a question instead of continuing your sentence.
 
@@ -188,6 +205,7 @@ looks like.
 - ⬜ Write an honest description, including what it cannot do
 - ⬜ Upload the model and the vocabulary
 - ⬜ Put a chat demo online
+- ⬜ Rewrite the README around real results
 
 **Done when** a stranger can load it with two lines of code.
 
