@@ -138,9 +138,9 @@ tiny configuration before spending GPU-hours on the real one.
 - ✅ Write the training loop (Muon + AdamW, WSD schedule, bf16, grad accumulation)
 - ✅ Make it memorise a single batch — the test that catches a broken loop in a minute
 - ✅ Save and restore progress (Ctrl-C saves; resume is bit-exact, checked by test)
-- ⬜ Short smoke-test run on Daytona, watching the wrongness score fall
-- ⬜ Generate text and read what it wrote
-- ⬜ Benchmark speed on Daytona, to predict the main run's length
+- ✅ Short smoke-test run on Daytona, watching the wrongness score fall
+- ✅ Generate text and read what it wrote
+- ✅ Benchmark speed on Daytona: 156k tokens/s, so ~7.8 hours for the main run
 
 **Done when** a tiny model's loss falls, kill-and-resume continues smoothly, and the
 speed of the 218M configuration is measured.
@@ -162,8 +162,8 @@ each change helps by measuring rather than trusting a paper.
 218 million dials over 4.36 billion words. 15 to 37 hours. By now nothing in the
 code is new.
 
-- ⬜ Final settings, from the README's design choices
-- ⬜ Launch, and check it hard in the first hour (see below)
+- ✅ Final settings, from the README's design choices
+- ✅ Launched 27 Dec 2026 ~15:55 UTC. First-hour checks passed: English at step 1000 (val loss 3.39), kill-and-resume at step 253 continued smoothly, speed matches the benchmark
 - ⬜ Watch for trouble and judge whether to let it recover or restart
 - ⬜ Compare against GPT-2, a well-known model of similar size
 
