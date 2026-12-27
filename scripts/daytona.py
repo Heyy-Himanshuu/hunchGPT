@@ -29,7 +29,7 @@ WORKDIR = "/root/hunchGPT"
 
 DOCKERFILE = """\
 FROM python:3.13-slim
-RUN apt-get update && apt-get install -y --no-install-recommends git curl procps \\
+RUN apt-get update && apt-get install -y --no-install-recommends git curl procps gcc g++ libc6-dev \\
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir "torch>=2.14" numpy "datasets>=3.0" regex tqdm tiktoken pytest
 """
