@@ -34,7 +34,8 @@ I have no machine-learning background. The plan assumes that, all the way throug
 | ✅ Environment set up | Python 3.13, PyTorch 2.14, package installed |
 | ✅ Machine benchmarked | found where this Mac runs out of memory and slows down |
 | ✅ Concept 1 learned | what a model is: formula, dials, examples, wrongness score |
-| ⬜ **Concept 2 — next** | **how the dials get adjusted** |
+| ✅ Concept 2 learned | how the dials get adjusted: slope, gradient descent, learning rate |
+| ⬜ **Concept 3 — next** | **letting PyTorch do the adjusting** |
 | ⬜ Tokenizer | turning text into numbers |
 | ⬜ Data pipeline | preparing 8.7 GB of text to train on |
 
@@ -51,7 +52,7 @@ We do not learn all of these before writing code. We learn one, then use it.
 
 1. ✅ **The four parts of a model** — a formula with blanks, the blanks themselves,
    examples of the truth, and a score for how wrong it is
-2. **Adjusting the dials** — how a model improves instead of being told the answer
+2. ✅ **Adjusting the dials** — how a model improves instead of being told the answer
 3. **Doing it with PyTorch** — letting the library handle the adjustment maths
 
 ### B. Turning numbers into predictions
