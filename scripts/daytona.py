@@ -79,6 +79,20 @@ def pull(sid, remote, local):
     print(f"pulled {remote} -> {local} ({size / 1e9:.2f} GB)")
 
 
+def push(sid, local, remote):
+    """Upload one file to the box (curl streams it), then verify the size on the box."""
+    import subprocess
+    key = os.environ.get("DAYTONA_API_KEY") or sys.exit("set DAYTONA_API_KEY")
+    run(sid, f"mkdir -p {shlex.quote(os.path.dirname(remote))}")
+    url = f"{TOOLBOX}/{sid}/files/upload?" + urllib.parse.urlencode({"path": remote})
+    subprocess.run(["curl", "-sS", "--fail", "-X", "POST", "-H", f"Authorization: Bearer {key}",
+                    "-F", f"file=@{local}", url], check=True)
+    size = int(run(sid, f"stat -c %s {shlex.quote(remote)}")[1].strip())
+    if size != os.path.getsize(local):
+        sys.exit(f"size mismatch for {remote}: box has {size}, expected {os.path.getsize(local)}")
+    print(f"pushed {local} -> {remote} ({size / 1e9:.2f} GB)")
+
+
 def sync(sid, rdir, ldir, every_min, keep):
     """Every `every_min` minutes, copy the newest checkpoint and the log to `ldir`.
     Stops after copying the final checkpoint (when the training process has exited)."""
@@ -116,7 +130,7 @@ def main():
         r = call("POST", f"{API}/sandbox", {
             "gpu": 1, "cpu": 16, "memory": 64, "disk": 100,
             "autoStopInterval": 0, "autoDeleteInterval": 0,   # GPU boxes must be ephemeral
-            "labels": {"purpose": "hunchgpt"},
+            "labels": {"purpose": "test"},
             "buildInfo": {"dockerfileContent": DOCKERFILE},
         })
         print(r["id"], r.get("state"))
@@ -145,6 +159,10 @@ def main():
         sid, remote, local = args
         remote = remote if remote.startswith("/") else f"{WORKDIR}/{remote}"
         pull(sid, remote, local)
+    elif op == "push":                      # push <id> <local path> <remote path>
+        sid, local, remote = args
+        remote = remote if remote.startswith("/") else f"{WORKDIR}/{remote}"
+        push(sid, local, remote)
     elif op == "sync":                      # sync <id> <remote run dir> <local dir> [minutes] [keep]
         sid, rdir, ldir = args[:3]
         every = float(args[3]) if len(args) > 3 else 60
