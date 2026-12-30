@@ -29,3 +29,4 @@ __pycache__/
 reference/*.txt
 data_sample.txt
 temp.md
+/third_party/
