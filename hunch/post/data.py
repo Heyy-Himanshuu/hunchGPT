@@ -38,31 +38,51 @@ def conversations(dataset: str, split: str):
             yield ex["messages"]
 
 
+def encode_conv(conv, tokenizer, context: int, enc=None):
+    """(ids, mask) cut to context + 1 tokens, or None if the conversation is malformed
+    or has nothing left to learn after cutting."""
+    try:
+        ids, mask = render(conv, tokenizer, encode=enc or tokenizer.fast().encode_ordinary)
+    except AssertionError:                              # odd roles or ordering
+        return None
+    ids, mask = ids[: context + 1], mask[: context + 1]
+    return (ids, mask) if sum(mask[1:]) else None
+
+
+class SplitWriter:
+    """Appends encoded conversations to <split>.ids.bin / .mask.bin / .offsets.npy."""
+
+    def __init__(self, out: Path, split: str):
+        self.out, self.split = Path(out), split
+        self.ids_f = open(self.out / f"{split}.ids.bin", "wb")
+        self.mask_f = open(self.out / f"{split}.mask.bin", "wb")
+        self.offsets, self.pos, self.n_learn = [0], 0, 0
+
+    def add(self, ids, mask):
+        self.ids_f.write(np.asarray(ids, dtype=np.uint16).tobytes())
+        self.mask_f.write(np.asarray(mask, dtype=np.uint8).tobytes())
+        self.pos += len(ids)
+        self.offsets.append(self.pos)
+        self.n_learn += sum(mask)
+
+    def close(self) -> dict:
+        self.ids_f.close()
+        self.mask_f.close()
+        np.save(self.out / f"{self.split}.offsets.npy", np.asarray(self.offsets, dtype=np.int64))
+        return {"conversations": len(self.offsets) - 1, "tokens": self.pos,
+                "learned_tokens": self.n_learn}
+
+
 def write_split(convs, tokenizer, out: Path, split: str, context: int) -> dict:
     enc = tokenizer.fast().encode_ordinary             # special-token text stays plain text
-    ids_f = open(out / f"{split}.ids.bin", "wb")
-    mask_f = open(out / f"{split}.mask.bin", "wb")
-    offsets, pos, n_learn, skipped = [0], 0, 0, 0
+    w, skipped = SplitWriter(out, split), 0
     for conv in convs:
-        try:
-            ids, mask = render(conv, tokenizer, encode=enc)
-        except AssertionError:                          # odd roles or ordering: skip it
+        r = encode_conv(conv, tokenizer, context, enc)
+        if r is None:
             skipped += 1
-            continue
-        ids, mask = ids[: context + 1], mask[: context + 1]
-        if sum(mask[1:]) == 0:                          # nothing left to learn after cutting
-            skipped += 1
-            continue
-        ids_f.write(np.asarray(ids, dtype=np.uint16).tobytes())
-        mask_f.write(np.asarray(mask, dtype=np.uint8).tobytes())
-        pos += len(ids)
-        offsets.append(pos)
-        n_learn += sum(mask)
-    ids_f.close()
-    mask_f.close()
-    np.save(out / f"{split}.offsets.npy", np.asarray(offsets, dtype=np.int64))
-    return {"conversations": len(offsets) - 1, "tokens": pos, "learned_tokens": n_learn,
-            "skipped": skipped}
+        else:
+            w.add(*r)
+    return w.close() | {"skipped": skipped}
 
 
 class ChatLoader:
