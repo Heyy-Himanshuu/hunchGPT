@@ -185,7 +185,7 @@ looks like.
 
 - ✅ Define a format that marks who is speaking (`hunch/post/chat.py`, using the chat tokens reserved in the tokenizer)
 - ✅ Score it only on its own replies, not on the question (targets outside assistant turns are -100)
-- ◐ Train on a set of conversations: code and tests done (`hunch/post/sft.py`); the GPU run on smol-smoltalk (Apache-2.0, 460k conversations) is next. Before SFT, the base model knows "Paris" but never stops talking
+- ✅ Train on a set of conversations: SFT on smol-smoltalk (Apache-2.0, 453,720 conversations, one pass, 14,178 steps, ~65 min on one RTX PRO 6000, 30 Dec 2026). Validation loss 2.04 → 1.35. It now answers and stops; longer answers still repeat and invent facts
 - ⬜ Train a small add-on version, megabytes instead of a full copy
 - ⬜ DPO: prefer good answers over bad ones, from preference pairs
 
