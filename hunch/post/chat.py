@@ -62,25 +62,16 @@ def to_example(ids: list[int], mask: list[int], context: int):
 
 @torch.no_grad()
 def reply(model, tokenizer, conv: list[dict], max_new: int = 256,
-          temperature: float = 0.7, top_k: int | None = 50, device: str = "cpu") -> str:
+          temperature: float = 0.7, top_k: int | None = 50, device: str = "cpu",
+          top_p: float | None = None, repetition_penalty: float = 1.0,
+          use_cache: bool = True) -> str:
     """Generate the assistant's next reply, stopping at <|assistant_end|>."""
     end = tokenizer.special["<|assistant_end|>"]
     idx = torch.tensor([prompt(conv, tokenizer)], device=device)
-    out = []
-    for _ in range(max_new):
-        logits = model(idx[:, -model.cfg.context:])[:, -1, :].float()
-        if temperature == 0:
-            nxt = logits.argmax(-1, keepdim=True)
-        else:
-            logits = logits / temperature
-            if top_k:
-                kth = torch.topk(logits, top_k).values[:, -1, None]
-                logits = logits.masked_fill(logits < kth, float("-inf"))
-            nxt = torch.multinomial(torch.softmax(logits, -1), 1)
-        if nxt.item() == end:
-            break
-        out.append(nxt.item())
-        idx = torch.cat([idx, nxt], dim=1)
+    out = model.generate(idx, max_new, temperature, top_k, top_p, repetition_penalty,
+                         stop=end, use_cache=use_cache)[0, idx.shape[1]:].tolist()
+    if out and out[-1] == end:
+        out = out[:-1]
     return tokenizer.decode(out)
 
 
@@ -94,6 +85,8 @@ def main():
     p.add_argument("--ckpt", default="runs/sft/sft.pt")
     p.add_argument("--tokenizer", default="tokenizer/hunch16k.json")
     p.add_argument("--temperature", type=float, default=0.7)
+    p.add_argument("--top_p", type=float, default=0.9)
+    p.add_argument("--repetition_penalty", type=float, default=1.15)
     p.add_argument("--adapter", default=None, help="a LoRA adapter, e.g. runs/lora/adapter.pt")
     p.add_argument("--device", default="auto")
     a = p.parse_args()
@@ -111,7 +104,8 @@ def main():
             conv = []
             continue
         conv.append({"role": "user", "content": msg})
-        answer = reply(model, tok, conv, temperature=a.temperature, device=device)
+        answer = reply(model, tok, conv, temperature=a.temperature, device=device,
+                       top_p=a.top_p, repetition_penalty=a.repetition_penalty)
         conv.append({"role": "assistant", "content": answer})
         print("hunch>", answer)
 
