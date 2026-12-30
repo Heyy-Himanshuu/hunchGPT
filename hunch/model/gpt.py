@@ -173,6 +173,9 @@ class GPT(nn.Module):
         from hunch.model.config import PRESETS
         state = torch.load(path, map_location=device, weights_only=False)
         model = cls(PRESETS[state["config"]["model"]]).to(device)
+        if "quant" in state:                            # a quantized file: unpack the weights
+            from hunch.export.quantize import dequantize_state
+            state["model"] = dequantize_state(state["quant"])
         model.load_state_dict(state["model"])
         model.step = state["step"]
         return model.eval()
