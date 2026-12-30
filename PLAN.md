@@ -202,11 +202,11 @@ looks like.
 
 ### Stage 6 — publishing
 
-- ⬜ Export to a standard format
-- ⬜ Write an honest description, including what it cannot do
-- ⬜ Upload the model and the vocabulary
-- ⬜ Put a chat demo online
-- ⬜ Rewrite the README around real results
+- ✅ Export to a standard format: safetensors in the Hugging Face layout (`hunch/hub.py`); `from hunch import load` loads it from the Hub
+- ✅ Write an honest description, including what it cannot do (`hf/README.md`)
+- ✅ Upload the model and the vocabulary: huggingface.co/himanshuurathii/hunch-218m (chat + base safetensors, tokenizer, GGUF F16/Q8_0/Q4_K_M)
+- ✅ Put a chat demo online: Gradio Space himanshuurathii/hunch-218m-chat (`space/`), streams on free CPU
+- ✅ Rewrite the README around real results
 
 **Done when** a stranger can load it with two lines of code.
 

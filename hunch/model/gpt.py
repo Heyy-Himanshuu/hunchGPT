@@ -190,6 +190,16 @@ class GPT(nn.Module):
                  use_cache: bool = True) -> torch.Tensor:
         """Append up to `max_new` sampled tokens to idx (B, T); stop early at token `stop`
         (batch of 1). The repetition penalty counts only newly generated tokens."""
+        new = list(self.stream(idx, max_new, temperature, top_k, top_p, repetition_penalty,
+                               stop, use_cache))
+        return torch.cat([idx] + new, dim=1)
+
+    @torch.no_grad()
+    def stream(self, idx: torch.Tensor, max_new: int, temperature: float = 1.0,
+               top_k: int | None = None, top_p: float | None = None,
+               repetition_penalty: float = 1.0, stop: int | None = None,
+               use_cache: bool = True):
+        """Like generate, but yields each new token (B, 1) as soon as it is sampled."""
         from hunch.model.sample import sample_next
         start = idx.shape[1]
         cache = None
@@ -207,6 +217,6 @@ class GPT(nn.Module):
             nxt = sample_next(logits, temperature, top_k, top_p, repetition_penalty,
                               idx[:, start:])
             idx = torch.cat([idx, nxt], dim=1)
+            yield nxt
             if stop is not None and nxt.item() == stop:
                 break
-        return idx

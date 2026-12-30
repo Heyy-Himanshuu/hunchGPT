@@ -75,6 +75,20 @@ def reply(model, tokenizer, conv: list[dict], max_new: int = 256,
     return tokenizer.decode(out)
 
 
+def reply_stream(model, tokenizer, conv: list[dict], max_new: int = 256,
+                 temperature: float = 0.7, top_k: int | None = 50, device: str = "cpu",
+                 top_p: float | None = None, repetition_penalty: float = 1.0):
+    """Like reply, but yields the reply so far after each token (for a live chat UI)."""
+    end = tokenizer.special["<|assistant_end|>"]
+    idx = torch.tensor([prompt(conv, tokenizer)], device=device)
+    out = []
+    for nxt in model.stream(idx, max_new, temperature, top_k, top_p, repetition_penalty, stop=end):
+        if nxt.item() == end:
+            break
+        out.append(nxt.item())
+        yield tokenizer.decode(out)
+
+
 def main():
     """Talk to a fine-tuned model:  python -m hunch.post.chat --ckpt runs/sft/sft.pt [--adapter runs/lora/adapter.pt]"""
     import argparse

@@ -10,6 +10,8 @@ dependencies = [
     "regex>=2024.0",   # richer regex than the stdlib — the BPE tokenizer needs it
     "tqdm>=4.66",      # progress bars for long jobs
     "tiktoken>=0.9",   # fast encoder; runs OUR merges, checked identical by tests
+    "safetensors>=0.4",
+    "huggingface-hub>=0.30",
 ]
 
 [dependency-groups]
