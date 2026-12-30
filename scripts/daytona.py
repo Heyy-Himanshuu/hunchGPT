@@ -103,7 +103,7 @@ def sync(sid, rdir, ldir, every_min, keep):
     while True:
         try:
             _, out = run(sid, f"ls {rdir}/ckpt_*.pt 2>/dev/null | tail -1; "
-                              f"pgrep -f hunch.train.train >/dev/null && echo RUNNING || echo DONE")
+                              f"pgrep -f "[h]unch.train.train" >/dev/null && echo RUNNING || echo DONE")
             lines = out.split()
             newest, running = (lines[0] if len(lines) > 1 else None), lines[-1] == "RUNNING"
             if newest:                              # checkpoint first: it matters most
