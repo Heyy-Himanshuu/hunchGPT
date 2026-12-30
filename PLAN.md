@@ -186,8 +186,8 @@ looks like.
 - ✅ Define a format that marks who is speaking (`hunch/post/chat.py`, using the chat tokens reserved in the tokenizer)
 - ✅ Score it only on its own replies, not on the question (targets outside assistant turns are -100)
 - ✅ Train on a set of conversations: SFT on smol-smoltalk (Apache-2.0, 453,720 conversations, one pass, 14,178 steps, ~65 min on one RTX PRO 6000, 30 Dec 2026). Validation loss 2.04 → 1.35. It now answers and stops; longer answers still repeat and invent facts
-- ⬜ Train a small add-on version, megabytes instead of a full copy
-- ◐ DPO: prefer good answers over bad ones, from preference pairs. First run 30 Dec 2026 (`hunch/post/dpo.py`): UltraFeedback (MIT), 52,120 pairs after skipping ties, beta 0.1, ~20 min on one GPU. Held-out preference accuracy 50% → 67.5%, val loss 0.693 → 0.602. But answers got longer and, at 218M, the extra length is often repetition (France: 25 → 152 words): the classic DPO length bias, since chosen replies tend to be longer. Next: higher beta / length-normalised loss
+- ✅ Train a small add-on version, megabytes instead of a full copy: LoRA (`hunch/post/lora.py`), rank 16 on every linear layer, 4.2M trainable parameters (1.9%), a 16.8 MB adapter instead of an 873 MB copy, trained in about a minute on the Mac. Taught the SFT model its identity (it used to claim to be a 9-year-old from the Midwest). The first try forgot everything else ("capital of France?" → "218 million parameters"); mixing in the SFT model's own answers to everyday questions (replay) fixed it
+- ✅ DPO (kept SFT as the chat model): prefer good answers over bad ones, from preference pairs. First run 30 Dec 2026 (`hunch/post/dpo.py`): UltraFeedback (MIT), 52,120 pairs after skipping ties, beta 0.1, ~20 min on one GPU. Held-out preference accuracy 50% → 67.5%, val loss 0.693 → 0.602. But answers got longer and, at 218M, the extra length is often repetition (France: 25 → 152 words): the classic DPO length bias, since chosen replies tend to be longer. Decision: keep the SFT model; a length-normalised retry is optional later
 
 **Done when** it answers a question instead of continuing your sentence.
 

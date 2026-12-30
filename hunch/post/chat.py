@@ -85,7 +85,7 @@ def reply(model, tokenizer, conv: list[dict], max_new: int = 256,
 
 
 def main():
-    """Talk to a fine-tuned model:  python -m hunch.post.chat --ckpt runs/sft/sft.pt"""
+    """Talk to a fine-tuned model:  python -m hunch.post.chat --ckpt runs/sft/sft.pt [--adapter runs/lora/adapter.pt]"""
     import argparse
     from hunch.model.gpt import GPT
     from hunch.tokenizer.bpe import Tokenizer
@@ -94,10 +94,15 @@ def main():
     p.add_argument("--ckpt", default="runs/sft/sft.pt")
     p.add_argument("--tokenizer", default="tokenizer/hunch16k.json")
     p.add_argument("--temperature", type=float, default=0.7)
+    p.add_argument("--adapter", default=None, help="a LoRA adapter, e.g. runs/lora/adapter.pt")
     p.add_argument("--device", default="auto")
     a = p.parse_args()
     device = pick_device(a.device)
     model = GPT.from_checkpoint(a.ckpt, device=device)
+    if a.adapter:
+        from hunch.post import lora
+        st = torch.load(a.adapter, map_location="cpu", weights_only=False)
+        lora.merge(lora.load_adapter(model, st["adapter"], st["r"], st["alpha"]))
     tok = Tokenizer.load(a.tokenizer)
     conv: list[dict] = []
     print("Type a message. Empty line to quit, /reset to start over.")
