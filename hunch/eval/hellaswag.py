@@ -5,9 +5,9 @@ Each example is a context and four possible endings, one correct:
 
     "A man is sitting on a roof. He..."
       a) is using wrap to wrap a pair of skis.
-      b) is ripping level tiles off.            <- correct
+      b) is ripping level tiles off.
       c) is holding a rubik's cube.
-      d) starts pulling up roofing on a roof.
+      d) starts pulling up roofing on a roof.  <- correct
 
 A base model is not asked to choose. Instead we measure how surprised it is by each
 ending (its average loss on the ending's tokens, given the context) and take the
@@ -35,16 +35,29 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-URL = "https://raw.githubusercontent.com/rowanz/hellaswag/master/data/hellaswag_val.jsonl"
+# The authors' GitHub repo (rowanz/hellaswag) has been blocked since Sep 2026 by a wikiHow
+# DMCA notice. This is the lead author's own Hugging Face copy, pinned to one revision.
+# It states no licence and contains the same wikiHow-derived text.
+REVISION = "218ec52e09a7e7462a5400043bb9a69a41d06b76"
+URL = (f"https://huggingface.co/datasets/Rowan/hellaswag/resolve/{REVISION}"
+       "/data/validation-00000-of-00001.parquet")
 DEFAULT_PATH = Path("data/hellaswag/hellaswag_val.jsonl")
 
 
 def download(path: Path = DEFAULT_PATH) -> Path:
+    """Fetch the validation split (parquet) and store it as jsonl: ctx, endings, label."""
+    import pyarrow.parquet as pq
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
+        raw = path.with_suffix(".parquet")
+        urllib.request.urlretrieve(URL, raw)
         tmp = path.with_suffix(".part")
-        urllib.request.urlretrieve(URL, tmp)
+        with open(tmp, "w") as f:
+            for ex in pq.read_table(raw, columns=["ctx", "endings", "label"]).to_pylist():
+                f.write(json.dumps({"ctx": ex["ctx"], "endings": ex["endings"],
+                                    "label": int(ex["label"])}) + "\n")
         tmp.rename(path)
+        raw.unlink()
     return path
 
 

@@ -164,8 +164,8 @@ code is new.
 
 - ✅ Final settings, from the README's design choices
 - ✅ Launched 27 Dec 2026 ~15:55 UTC. First-hour checks passed: English at step 1000 (val loss 3.39), kill-and-resume at step 253 continued smoothly, speed matches the benchmark
-- ⬜ Watch for trouble and judge whether to let it recover or restart
-- ⬜ Compare against GPT-2, a well-known model of similar size
+- ✅ Watched for trouble. On 28 Dec the box became unreachable (Daytona's connection returned HTTP 502) and was stopped, which destroyed it along with its copy of the final checkpoint. Resumed on a new box from the step-10,500 copy on the Mac; finished 30 Dec at step 16,632, final val loss 2.744
+- ✅ Compared against GPT-2: HellaSwag acc_norm **0.347** over all 10,042 validation examples (acc 0.310), against GPT-2 124M's ~0.295 and random 0.25. Scored with the lead author's Hugging Face copy, since the GitHub repo is blocked by a wikiHow DMCA notice
 
 **The first-hour checks**, which replace a separate rehearsal run:
 
