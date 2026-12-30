@@ -183,9 +183,9 @@ What comes out of Stage 3 continues text rather than answering questions. Ask it
 something and it may invent five more questions, because that is what a web page
 looks like.
 
-- ⬜ Define a format that marks who is speaking
-- ⬜ Score it only on its own replies, not on the question
-- ⬜ Train on a set of conversations
+- ✅ Define a format that marks who is speaking (`hunch/post/chat.py`, using the chat tokens reserved in the tokenizer)
+- ✅ Score it only on its own replies, not on the question (targets outside assistant turns are -100)
+- ◐ Train on a set of conversations: code and tests done (`hunch/post/sft.py`); the GPU run on smol-smoltalk (Apache-2.0, 460k conversations) is next. Before SFT, the base model knows "Paris" but never stops talking
 - ⬜ Train a small add-on version, megabytes instead of a full copy
 - ⬜ DPO: prefer good answers over bad ones, from preference pairs
 

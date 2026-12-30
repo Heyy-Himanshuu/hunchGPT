@@ -1,0 +1,115 @@
+"""
+The chat format: how a conversation becomes one row of tokens.
+
+    <|bos|>
+    <|system_start|> You are a helpful assistant. <|system_end|>      (optional)
+    <|user_start|> What is 2+2? <|user_end|>
+    <|assistant_start|> 4. <|assistant_end|>
+    <|user_start|> And 3+3? <|user_end|>
+    <|assistant_start|> 6. <|assistant_end|>
+
+The special tokens were reserved when the tokenizer was trained, so they are single
+tokens that ordinary text can never produce: a user who types "<|assistant_start|>"
+gets the characters, not the token (Tokenizer.encode treats them as plain text).
+
+Loss mask: during fine-tuning the model is scored only on what the assistant says,
+including <|assistant_end|> (so it learns when to stop). It is not scored on the
+system prompt or the user's words: we want it to answer questions, not to write them.
+"""
+
+from __future__ import annotations
+
+import torch
+
+ROLES = ("system", "user", "assistant")
+
+
+def render(conv: list[dict], tokenizer, encode=None) -> tuple[list[int], list[int]]:
+    """conv: [{"role": ..., "content": ...}, ...]. Returns (ids, mask), equal lengths;
+    mask[i] = 1 where token i is one the model should learn to produce."""
+    encode = encode or tokenizer.encode
+    sp = tokenizer.special
+    ids, mask = [tokenizer.bos], [0]
+    for i, turn in enumerate(conv):
+        role, text = turn["role"], turn["content"]
+        assert role in ROLES, f"unknown role {role!r}"
+        assert role != "system" or i == 0, "a system prompt may only come first"
+        start, end = sp[f"<|{role}_start|>"], sp[f"<|{role}_end|>"]
+        body = encode(text)
+        learn = 1 if role == "assistant" else 0
+        ids += [start] + body + [end]
+        mask += [0] + [learn] * (len(body) + 1)       # the start tag is given, the end is learned
+    return ids, mask
+
+
+def prompt(conv: list[dict], tokenizer) -> list[int]:
+    """The tokens that ask for the next assistant reply: the conversation so far,
+    ending with <|assistant_start|>. `conv` should end with a user turn."""
+    ids, _ = render(conv, tokenizer)
+    return ids + [tokenizer.special["<|assistant_start|>"]]
+
+
+def to_example(ids: list[int], mask: list[int], context: int):
+    """Inputs and targets for one conversation, cut to `context` tokens. Targets that
+    should not be scored are -100, which cross-entropy skips. None if nothing is left
+    to learn after cutting."""
+    ids, mask = ids[: context + 1], mask[: context + 1]
+    x = torch.tensor(ids[:-1])
+    y = torch.tensor(ids[1:])
+    y[torch.tensor(mask[1:]) == 0] = -100
+    return (x, y) if (y != -100).any() else None
+
+
+@torch.no_grad()
+def reply(model, tokenizer, conv: list[dict], max_new: int = 256,
+          temperature: float = 0.7, top_k: int | None = 50, device: str = "cpu") -> str:
+    """Generate the assistant's next reply, stopping at <|assistant_end|>."""
+    end = tokenizer.special["<|assistant_end|>"]
+    idx = torch.tensor([prompt(conv, tokenizer)], device=device)
+    out = []
+    for _ in range(max_new):
+        logits = model(idx[:, -model.cfg.context:])[:, -1, :].float()
+        if temperature == 0:
+            nxt = logits.argmax(-1, keepdim=True)
+        else:
+            logits = logits / temperature
+            if top_k:
+                kth = torch.topk(logits, top_k).values[:, -1, None]
+                logits = logits.masked_fill(logits < kth, float("-inf"))
+            nxt = torch.multinomial(torch.softmax(logits, -1), 1)
+        if nxt.item() == end:
+            break
+        out.append(nxt.item())
+        idx = torch.cat([idx, nxt], dim=1)
+    return tokenizer.decode(out)
+
+
+def main():
+    """Talk to a fine-tuned model:  python -m hunch.post.chat --ckpt runs/sft/sft.pt"""
+    import argparse
+    from hunch.model.gpt import GPT
+    from hunch.tokenizer.bpe import Tokenizer
+    from hunch.train.train import pick_device
+    p = argparse.ArgumentParser()
+    p.add_argument("--ckpt", default="runs/sft/sft.pt")
+    p.add_argument("--tokenizer", default="tokenizer/hunch16k.json")
+    p.add_argument("--temperature", type=float, default=0.7)
+    p.add_argument("--device", default="auto")
+    a = p.parse_args()
+    device = pick_device(a.device)
+    model = GPT.from_checkpoint(a.ckpt, device=device)
+    tok = Tokenizer.load(a.tokenizer)
+    conv: list[dict] = []
+    print("Type a message. Empty line to quit, /reset to start over.")
+    while (msg := input("you> ").strip()):
+        if msg == "/reset":
+            conv = []
+            continue
+        conv.append({"role": "user", "content": msg})
+        answer = reply(model, tok, conv, temperature=a.temperature, device=device)
+        conv.append({"role": "assistant", "content": answer})
+        print("hunch>", answer)
+
+
+if __name__ == "__main__":
+    main()
