@@ -187,7 +187,7 @@ looks like.
 - ✅ Score it only on its own replies, not on the question (targets outside assistant turns are -100)
 - ✅ Train on a set of conversations: SFT on smol-smoltalk (Apache-2.0, 453,720 conversations, one pass, 14,178 steps, ~65 min on one RTX PRO 6000, 30 Dec 2026). Validation loss 2.04 → 1.35. It now answers and stops; longer answers still repeat and invent facts
 - ⬜ Train a small add-on version, megabytes instead of a full copy
-- ⬜ DPO: prefer good answers over bad ones, from preference pairs
+- ◐ DPO: prefer good answers over bad ones, from preference pairs. First run 30 Dec 2026 (`hunch/post/dpo.py`): UltraFeedback (MIT), 52,120 pairs after skipping ties, beta 0.1, ~20 min on one GPU. Held-out preference accuracy 50% → 67.5%, val loss 0.693 → 0.602. But answers got longer and, at 218M, the extra length is often repetition (France: 25 → 152 words): the classic DPO length bias, since chosen replies tend to be longer. Next: higher beta / length-normalised loss
 
 **Done when** it answers a question instead of continuing your sentence.
 
