@@ -1,7 +1,7 @@
 """
-The hunch-218m chat demo (a Hugging Face Space).
+The hunch-218m chat demo (Gradio; space/README.md holds the Space settings if it is ever hosted).
 
-Runs the PyTorch model on the Space's CPU, streaming the reply token by token.
+Runs the PyTorch model on the CPU, streaming the reply token by token.
 Locally:  uv run --with gradio python space/app.py   (HUNCH_REPO=runs/hf/hunch-218m to use a local folder)
 """
 

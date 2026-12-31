@@ -10,8 +10,7 @@ Named for what a next-token predictor actually emits.
 > Building every layer of one, and measuring why each number is what it is, is the
 > deliverable.
 
-**Try it:** [chat demo](https://huggingface.co/spaces/himanshuurathii/hunch-218m-chat) ·
-[weights](https://huggingface.co/himanshuurathii/hunch-218m)
+**Weights:** [huggingface.co/himanshuurathii/hunch-218m](https://huggingface.co/himanshuurathii/hunch-218m)
 
 ```bash
 pip install git+https://github.com/Heyy-Himanshuu/hunchGPT
@@ -54,7 +53,7 @@ are blue.
 | **3 · Evaluation** | HellaSwag, zero-shot, length-normalised | `hunch/eval` |
 | **4 · Post-training** | chat format with reply-only loss, SFT, LoRA, DPO | `hunch/post` |
 | **5 · Inference** | temperature / top-k / top-p / repetition penalty, KV cache, int8/int4 quantization, GGUF + a new llama.cpp architecture | `hunch/model`, `hunch/export`, `llama.cpp/` |
-| **6 · Publishing** | safetensors on the Hugging Face Hub, model card, Gradio demo | `hunch/hub.py`, `hf/`, `space/` |
+| **6 · Publishing** | safetensors on the Hugging Face Hub, model card, a local Gradio chat demo | `hunch/hub.py`, `hf/`, `space/` |
 
 [`PLAN.md`](PLAN.md) has every step with its measured numbers.
 
@@ -163,7 +162,7 @@ hunchGPT/
 ├── tests/              71 tests
 ├── llama.cpp/          the hunch architecture as a patch, and a build script
 ├── hf/                 the model card
-├── space/              the Gradio demo
+├── space/              a Gradio chat demo: uv run --with gradio python space/app.py
 ├── scripts/            GPU box control, concept demos
 ├── bench/              the Mac's memory cliff
 └── reference/          build plan, glossary, pipeline explainer
