@@ -27,12 +27,40 @@ print(reply(model, tok, [{"role": "user", "content": "Who are you?"}], top_p=0.9
 
 ## Results
 
+![hunch-218m against GPT-2, GPT-2 Medium, OPT-125M and Pythia-160M on four benchmarks](assets/benchmarks.png)
+
+Every model above was scored by the same code on one MacBook ([`hunch/eval/suite.py`](hunch/eval/suite.py)):
+zero-shot, fp32, base models, full test sets. Numbers copied from different papers are not
+comparable, since each used its own prompts and normalisation, so every model was re-measured.
+
+| | hunch 218M | GPT-2 124M | GPT-2 Medium 355M | OPT 125M | Pythia 160M |
+|---|---|---|---|---|---|
+| HellaSwag | 34.7 | 29.7 | **38.3** | 29.9 | 29.2 |
+| Winogrande | 51.6 | 50.4 | **53.0** | 51.4 | 52.5 |
+| ARC-Easy | **46.5** | 38.4 | 42.4 | 38.7 | 38.8 |
+| LAMBADA | 33.7 | 33.7 | **43.9** | 38.9 | 35.7 |
+| **Average** | 41.6 | 38.1 | **44.4** | 39.7 | 39.0 |
+| Training tokens | 4.36B | undisclosed | undisclosed | 180B | 300B |
+
+- **Beats GPT-2 124M** on three benchmarks and ties on LAMBADA (the two models get
+  different passages right; the totals happen to match). hunch is also larger: 218M against 124M.
+- **Best average of the models under 200M**, on 40–70× fewer training tokens than OPT and Pythia.
+- **GPT-2 Medium (355M, 1.6× larger) still wins overall**; hunch leads it only on ARC-Easy.
+- Winogrande is close to chance (50%) for all five: it is too hard at this scale.
+
+```bash
+uv run --with transformers python -m hunch.eval.suite --model gpt2 --out runs/suite/gpt2.json   # or --model hunch
+uv run python scripts/benchmark_table.py                                                        # redraws the image
+```
+
+### The model in numbers
+
 | | |
 |---|---|
 | Parameters | 218,139,648 |
 | Pre-training | 4.36B tokens of FineWeb-Edu, ~8 h on one RTX PRO 6000 (96 GB) |
 | Final validation loss | 2.744 |
-| **HellaSwag** (acc_norm, all 10,042) | **34.7%**, against GPT-2 124M's ~29.5% and chance at 25% |
+| **HellaSwag** (acc_norm, all 10,042) | **34.7%**, against GPT-2 124M's 29.7% and chance at 25% |
 | Chat | SFT on smol-smoltalk (val loss 2.04 → 1.35) + an identity LoRA |
 | int8 / int4 weights | 34.7% / 34.1% HellaSwag (int8 is free) |
 | llama.cpp, Q4_K_M | 143 MB, 684 tokens/s on an M5 Pro MacBook (PyTorch: 212) |
@@ -50,7 +78,7 @@ are blue.
 | **0 · Tokenizer & data** | byte-level BPE from scratch (16,384 tokens, 4.34 bytes/token), a fast encoder checked identical to it, sharded `uint16` FineWeb-Edu, a memory-mapped loader | `hunch/tokenizer`, `hunch/data` |
 | **1 · Model & loop** | the transformer, Muon + AdamW, warmup–stable–decay schedule, bf16, gradient accumulation, bit-exact resume | `hunch/model`, `hunch/train` |
 | **2 · Pre-training** | one run on a rented GPU; survived losing the box mid-run by resuming from a local checkpoint | `scripts/daytona.py` |
-| **3 · Evaluation** | HellaSwag, zero-shot, length-normalised | `hunch/eval` |
+| **3 · Evaluation** | HellaSwag, zero-shot, length-normalised; a four-benchmark suite that scores hunch and any Hugging Face model with the same code | `hunch/eval` |
 | **4 · Post-training** | chat format with reply-only loss, SFT, LoRA, DPO | `hunch/post` |
 | **5 · Inference** | temperature / top-k / top-p / repetition penalty, KV cache, int8/int4 quantization, GGUF + a new llama.cpp architecture | `hunch/model`, `hunch/export`, `llama.cpp/` |
 | **6 · Publishing** | safetensors on the Hugging Face Hub, model card, a local Gradio chat demo | `hunch/hub.py`, `hf/`, `space/` |
@@ -155,7 +183,7 @@ hunchGPT/
 │   ├── data/           download, shard, memory-mapped loader
 │   ├── model/          config, transformer, KV cache, sampling
 │   ├── train/          training loop, schedule, checkpoints
-│   ├── eval/           HellaSwag
+│   ├── eval/           HellaSwag, the four-benchmark suite
 │   ├── post/           chat format, SFT, DPO, LoRA, identity data
 │   ├── export/         quantization, GGUF
 │   └── hub.py          Hugging Face save/load
@@ -163,7 +191,8 @@ hunchGPT/
 ├── llama.cpp/          the hunch architecture as a patch, and a build script
 ├── hf/                 the model card
 ├── space/              a Gradio chat demo: uv run --with gradio python space/app.py
-├── scripts/            GPU box control, concept demos
+├── scripts/            GPU box control, the benchmark table, concept demos
+├── assets/             images for this README
 ├── bench/              the Mac's memory cliff
 └── reference/          build plan, glossary, pipeline explainer
 ```
@@ -190,4 +219,5 @@ machine): past it training does not crash, it crawls.
 The approach follows Andrej Karpathy's nanoGPT and nanochat and his *Deep Dive into LLMs
 like ChatGPT* lecture. Architecture and optimizer choices draw on `modded-nanogpt`, and
 data choices on Hugging Face's SmolLM2 report. Data: FineWeb-Edu, smol-smoltalk,
-UltraFeedback, HellaSwag.
+UltraFeedback, HellaSwag, ARC, Winogrande, LAMBADA. Comparison models: GPT-2 (OpenAI),
+OPT (Meta), Pythia (EleutherAI).
